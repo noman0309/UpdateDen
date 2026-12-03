@@ -1,0 +1,647 @@
+<!-- ... existing code ... -->
+  .icon-act.del:hover { color: var(--red); border-color: var(--red); background: var(--red-soft); }
+  .icon-act.wa { color: #16A34A; border-color: rgba(22, 163, 74, 0.28); background: rgba(22, 163, 74, 0.08); }
+  .icon-act.wa:hover { color: #fff; background: #16A34A; border-color: #16A34A; }
+
+  .wa-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 11px; border-radius: 99px; font-size: 12px; font-weight: 700;
+    background: rgba(22, 163, 74, 0.12); color: #16A34A;
+    border: 1px solid rgba(22, 163, 74, 0.32); cursor: pointer; transition: .15s;
+  }
+  .wa-pill:hover { background: #16A34A; color: #fff; }
+  .wa-toggle {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 700;
+    background: var(--bg2); border: 1px solid var(--bd); color: var(--tx2);
+    cursor: pointer; user-select: none; transition: .15s;
+  }
+  .wa-toggle.on {
+    background: rgba(22, 163, 74, 0.12); border-color: rgba(22, 163, 74, 0.42); color: var(--green);
+  }
+  .wa-toggle input { width: auto; margin: 0; accent-color: #16A34A; cursor: pointer; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--bd);
+<!-- ... existing code ... -->
+  .modal-box {
+    width: 100%; max-width: 540px; background: var(--card);
+    border: 1px solid var(--bd); border-radius: 18px;
+    padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    max-height: 88vh; overflow-y: auto;
+  }
+  .modal-box.wide { max-width: 740px; }
+  .report-pre {
+    background: var(--bg); border: 1px solid var(--bd); border-radius: 12px;
+<!-- ... existing code ... -->
+  x: '<path d="M18 6L6 18M6 6l12 12"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+  moon: '<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>',
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>',
+  flame: '<path d="M8.5 14.5A2.5 2.5 0 0011 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 11-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 002.5 2.5z"/>',
+  wa: '<path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/><path d="M9 10c0 2.5 2.5 5 5 5l1.3-1.3a.7.7 0 01.8-.1l1.7.8a.7.7 0 01.4.7c0 1.2-1 2.2-2.2 2.2-4.4 0-8-3.6-8-8 0-1.2 1-2.2 2.2-2.2a.7.7 0 01.7.4l.8 1.7a.7.7 0 01-.1.8L10 10z"/>',
+  send: '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>',
+  users: '<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>'
+};
+const I = (n, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
+// ... existing code ...
+let D = {
+  upd: [],
+  resp: DEF_RESP(),
+  ses: [],
+  tm: { run: false, pause: false, acc: 0, t0: 0, mode: 'std', pomoMin: 25, pomoPhase: 'focus' },
+  notifs: [],
+  dismissed: [],
+  waGroups: [],
+  waAutoSend: true,
+  waTemplate: 'structured',
+  waLog: []
+};
+
+function defaultWaGroups() {
+  return [
+    {
+      id: 'wag_1',
+      name: 'Daily Work & Standup Group',
+      target: '',
+      note: 'Main daily progress & hour report',
+      selected: true,
+      autoSend: true
+    },
+    {
+      id: 'wag_2',
+      name: 'Student & Admission Ops',
+      target: '',
+      note: 'Support, attendance & admission updates',
+      selected: true,
+      autoSend: true
+    },
+    {
+      id: 'wag_3',
+      name: 'Tech & Result Team',
+      target: '',
+      note: 'Technical issues, portal & result updates',
+      selected: false,
+      autoSend: false
+    }
+  ];
+}
+// ... existing code ...
+  D = {
+    upd: Array.isArray(raw.upd) ? raw.upd : [],
+    resp: Array.isArray(raw.resp) && raw.resp.length ? raw.resp : DEF_RESP(),
+    ses: Array.isArray(raw.ses) ? raw.ses : [],
+    tm: Object.assign({ run: false, pause: false, acc: 0, t0: 0, mode: 'std', pomoMin: 25, pomoPhase: 'focus' }, raw.tm || {}),
+    notifs: Array.isArray(raw.notifs) ? raw.notifs : [],
+    dismissed: Array.isArray(raw.dismissed) ? raw.dismissed : [],
+    waGroups: Array.isArray(raw.waGroups) && raw.waGroups.length ? raw.waGroups : defaultWaGroups(),
+    waAutoSend: typeof raw.waAutoSend === 'boolean' ? raw.waAutoSend : true,
+    waTemplate: ['structured', 'compact', 'bangla'].includes(raw.waTemplate) ? raw.waTemplate : 'structured',
+    waLog: Array.isArray(raw.waLog) ? raw.waLog : []
+  };
+  if (!Array.isArray(raw.waGroups)) save();
+}
+const save = () => { try { localStorage.setItem(userDataKey(), JSON.stringify(D)); } catch (e) {} };
+// ... existing code ...
+function copyTextFallback(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+// =========================================================================
+// 4B. WHATSAPP FORMATTER, DIRECT DISPATCH & GROUP AUTO-SEND ENGINE
+// =========================================================================
+let waModal = null; // null | { mode: 'single'|'auto'|'bulk'|'hub', title, text, groupName, targets, items }
+let waEditingGroupId = null;
+
+function categoryNameForUpdate(u) {
+  if (!u || !u.resp) return 'General Work';
+  const r = D.resp.find(x => x.id === u.resp);
+  return r ? r.name : 'General Work';
+}
+
+function formatSingleWorkWa(u, templateMode) {
+  const tpl = templateMode || D.waTemplate || 'structured';
+  const uName = currentUser?.name || nameFromEmail(currentUser?.email);
+  const cat = categoryNameForUpdate(u);
+  const dm = dur(u);
+  const dayM = dayMin(u.date || today());
+  const st = status(dayM);
+  const lines = String(u.desc || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const bullets = lines.length
+    ? lines.map(l => /^[-*•▪►✓✔]/.test(l) ? l : `- ${l}`).join('\n')
+    : '- Completed assigned task';
+
+  if (tpl === 'compact') {
+    return [
+      `✅ *${u.title}* [${u.status}]`,
+      `📁 ${cat} | 📅 ${u.date || today()}${dm ? ` | ⏱ ${hrs(dm)}` : ''}`,
+      bullets,
+      u.notes ? `📝 ${u.notes}` : ''
+    ].filter(Boolean).join('\n');
+  }
+
+  if (tpl === 'bangla') {
+    return [
+      `📌 *কাজের আপডেট (${u.date || today()})*`,
+      `👤 *সদস্য:* ${uName}`,
+      `📂 *ক্যাটাগরি:* ${cat}`,
+      `📝 *কাজ:* ${u.title}`,
+      `📊 *স্ট্যাটাস:* ${u.status} (${u.priority})`,
+      `⏱ *কাজের সময়:* ${dm ? hrs(dm) : 'উল্লেখ নেই'} | আজকের মোট: ${hrs(dayM)} (${st.label})`,
+      `🔹 *বিস্তারিত পয়েন্টসমূহ:*`,
+      bullets,
+      u.notes ? `💡 *নোট:* ${u.notes}` : ''
+    ].filter(Boolean).join('\n');
+  }
+
+  // Default: 'structured'
+  return [
+    `📌 *Work Update — ${u.date || today()}*`,
+    `👤 *By:* ${uName}`,
+    `📂 *Category:* ${cat}`,
+    `🛠 *Task:* ${u.title}`,
+    `🔖 *Status:* ${u.status} · *Priority:* ${u.priority}`,
+    `⏱ *Duration:* ${dm ? hrs(dm) : 'Not specified'} (Day Total: ${hrs(dayM)} · ${st.label})`,
+    `📋 *Points:*`,
+    bullets,
+    u.notes ? `🗒 *Notes:* ${u.notes}` : '',
+    `— *Updatedeo*`
+  ].filter(Boolean).join('\n');
+}
+
+function formatBulkWorkWa(labelTitle, items, targetDate) {
+  const d = targetDate || today();
+  const uName = currentUser?.name || nameFromEmail(currentUser?.email);
+  const m = dayMin(d);
+  const st = status(m);
+  let out = `📢 *${labelTitle} (${d})*\n👤 *Member:* ${uName}\n⏱ *Total Hours:* ${hrs(m)} (${st.label})\n\n`;
+  items.forEach((u, idx) => {
+    const dm = dur(u);
+    out += `*${idx + 1}. ${u.title}* [${u.status}]${dm ? ` — _${hrs(dm)}_` : ''}\n`;
+    if (u.desc) {
+      u.desc.split(/\r?\n/).map(x => x.trim()).filter(Boolean).forEach(line => {
+        out += `   ${/^[-*•▪►✓✔]/.test(line) ? line : '• ' + line}\n`;
+      });
+    }
+  });
+  out += `\n— *Sent via Updatedeo*`;
+  return out.trim();
+}
+
+function buildWhatsAppUrl(text, targetPhoneOrLink) {
+  const raw = String(targetPhoneOrLink || '').trim();
+  if (/^https?:\/\//i.test(raw)) return raw;
+  const digits = raw.replace(/[^0-9]/g, '');
+  const enc = encodeURIComponent(text);
+  if (digits.length >= 7) {
+    return `https://wa.me/${digits}?text=${enc}`;
+  }
+  return `https://api.whatsapp.com/send?text=${enc}`;
+}
+
+function openWhatsAppDirect(text, targetPhoneOrLink, metaLabel) {
+  copyTextFallback(text);
+  const url = buildWhatsAppUrl(text, targetPhoneOrLink);
+  try {
+    window.open(url, '_blank', 'noopener,noreferrer');
+  } catch (e) {}
+  const { timeStr } = bdLiveClockStr();
+  D.waLog = [{
+    id: 'wal_' + uid(),
+    groupName: metaLabel || 'WhatsApp Direct',
+    title: text.split('\n')[0].replace(/[*]/g, '').slice(0, 60),
+    time: timeStr,
+    date: today(),
+    status: 'Dispatched & Copied'
+  }, ...D.waLog].slice(0, 50);
+  save();
+  showToast('green', 'WhatsApp Ready & Copied!', `Opened WhatsApp for "${metaLabel || 'your update'}" and copied message to clipboard.`);
+}
+
+function selectedAutoGroups() {
+  return (D.waGroups || []).filter(g => g.selected && g.autoSend);
+}
+
+function selectedAnyGroups() {
+  return (D.waGroups || []).filter(g => g.selected);
+}
+
+function runAutoSendForUpdate(u, forceAutoToggle) {
+  const autoEnabled = typeof forceAutoToggle === 'boolean' ? forceAutoToggle : D.waAutoSend;
+  if (!autoEnabled) return;
+  const targets = selectedAutoGroups();
+  if (!targets.length) return;
+
+  const msg = formatSingleWorkWa(u);
+  const { timeStr } = bdLiveClockStr();
+  const dispatchedNames = [];
+
+  targets.forEach(g => {
+    dispatchedNames.push(g.name);
+    D.waLog = [{
+      id: 'wal_' + uid(),
+      groupName: g.name,
+      title: u.title,
+      time: timeStr,
+      date: u.date || today(),
+      status: 'Auto-Queued'
+    }, ...D.waLog].slice(0, 50);
+  });
+  save();
+
+  waModal = {
+    mode: 'auto',
+    title: `Auto-Send to ${targets.length} Selected WhatsApp Group(s)`,
+    updateTitle: u.title,
+    text: msg,
+    targets: targets.map(g => ({ id: g.id, name: g.name, target: g.target || '' }))
+  };
+  pushAutoNotif('green', 'Auto-Send Triggered for WhatsApp', `"${u.title}" queued for: ${dispatchedNames.join(', ')}.`);
+}
+// ... existing code ...
+      <div class="bd-clock" title="Bangladesh Standard Time (Asia/Dhaka)">
+          <span class="pulse"></span>
+          <div>
+            <b id="bd_live_time">${timeStr}</b>
+            <small id="bd_live_date">${dateStr} · BD</small>
+          </div>
+        </div>
+
+        <button class="wa-pill" id="btn_wa_hub" title="Manage WhatsApp Groups & Auto-Send">
+          ${I('wa', 15)}<span>WA Groups (${selectedAnyGroups().length})</span>
+        </button>
+
+        <button class="btn orange" id="qa">${I('plus', 17)}<span>Add Work</span></button>
+// ... existing code ...
+        <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+          <button type="button" class="btn ghost" id="rep_close2">Close</button>
+          <button type="button" class="wa-pill" id="rep_wa_send">${I('wa', 15)} Send Report to WhatsApp</button>
+          <button type="button" class="btn" id="rep_copy_btn">${I('copy', 15)} Copy Ready-to-Paste Report</button>
+        </div>
+      </div>
+    </div>` : ''}
+
+    ${waModal ? renderWaModalHTML() : ''}
+  </div>`;
+}
+
+function renderWaModalHTML() {
+  if (!waModal) return '';
+  if (waModal.mode === 'hub') {
+    const editGrp = waEditingGroupId ? D.waGroups.find(x => x.id === waEditingGroupId) : null;
+    return `
+    <div class="modal-bg" id="wa_modal_bg">
+      <div class="modal-box wide" id="wa_modal_box">
+        <div class="ch">
+          <h3 style="display:flex;align-items:center;gap:8px;color:var(--green)">${I('wa', 18)} WhatsApp Groups, Auto-Send & Message Template</h3>
+          <button type="button" class="icon-act" id="wa_close">${I('x', 14)}</button>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--bg);padding:10px 12px;border-radius:12px;border:1px solid var(--bd);margin-bottom:14px">
+          <label class="wa-toggle ${D.waAutoSend ? 'on' : ''}">
+            <input type="checkbox" id="hub_global_auto" ${D.waAutoSend ? 'checked' : ''}>
+            <span>Auto-Send on Work Update</span>
+          </label>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <span class="lbl">Format:</span>
+            <select id="hub_tpl" style="width:auto;padding:5px 10px;font-size:12px">
+              <option value="structured" ${D.waTemplate === 'structured' ? 'selected' : ''}>Structured English</option>
+              <option value="compact" ${D.waTemplate === 'compact' ? 'selected' : ''}>Compact Bullet</option>
+              <option value="bangla" ${D.waTemplate === 'bangla' ? 'selected' : ''}>Bangla Standup</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card" style="padding:13px;margin-bottom:14px;background:var(--card-soft)">
+          <b style="font-size:13px;display:block;margin-bottom:8px">${editGrp ? 'Edit WhatsApp Group' : 'Add New WhatsApp Group / Target'}</b>
+          <div class="form" style="grid-template-columns:1.2fr 1fr 1fr auto">
+            <input id="wag_name" placeholder="Group Name (e.g. DIU Support Team)" value="${esc(editGrp?.name || '')}">
+            <input id="wag_target" placeholder="Phone (88017...) or Invite/WA URL" value="${esc(editGrp?.target || '')}">
+            <input id="wag_note" placeholder="Purpose / Note" value="${esc(editGrp?.note || '')}">
+            <button type="button" class="btn sm" id="wag_save">${editGrp ? 'Update' : 'Add Group'}</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom:14px">
+          <b style="font-size:13px;display:block;margin-bottom:6px">Configured WhatsApp Groups (${D.waGroups.length}) — Check groups to include & auto-send:</b>
+          ${D.waGroups.length ? D.waGroups.map(g => `
+            <div class="row">
+              <div style="display:flex;align-items:flex-start;gap:10px;flex:1;min-width:0">
+                <input type="checkbox" data-wagsel="${g.id}" ${g.selected ? 'checked' : ''} style="width:16px;height:16px;margin-top:3px;accent-color:#16A34A">
+                <div style="min-width:0">
+                  <b>${esc(g.name)}</b>
+                  ${g.selected ? '<span class="badge green">Selected</span>' : '<span class="badge gray">Unselected</span>'}
+                  ${g.autoSend ? '<span class="badge sky">Auto-Send ON</span>' : '<span class="badge gray">Auto-Send OFF</span>'}
+                  <div class="lbl">${esc(g.note || 'Work updates')}${g.target ? ' · Target: ' + esc(g.target) : ' · Share Sheet'}</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:5px;white-space:nowrap">
+                <button type="button" class="btn sm ghost" data-wagauto="${g.id}">${g.autoSend ? 'Disable Auto' : 'Enable Auto'}</button>
+                <button type="button" class="icon-act" data-wagedit="${g.id}" title="Edit">${I('edit', 13)}</button>
+                <button type="button" class="icon-act del" data-wagdel="${g.id}" title="Delete">${I('trash', 13)}</button>
+              </div>
+            </div>
+          `).join('') : '<div class="empty">No WhatsApp groups added yet.</div>'}
+        </div>
+
+        <div>
+          <b style="font-size:13px;display:block;margin-bottom:6px">Recent WhatsApp Dispatch History (${D.waLog.length})</b>
+          <div style="max-height:140px;overflow-y:auto;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:6px 10px">
+            ${D.waLog.length ? D.waLog.slice(0, 8).map(l => `
+              <div class="row" style="padding:6px 0;font-size:12px">
+                <div><b>${esc(l.groupName)}</b> — ${esc(l.title)}</div>
+                <span class="lbl">${l.date} ${l.time} · <b style="color:var(--green)">${esc(l.status)}</b></span>
+              </div>
+            `).join('') : '<div class="lbl" style="padding:8px 0">No WhatsApp dispatches logged yet.</div>'}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // Single / Auto / Bulk WhatsApp Dispatch Modal
+  return `
+  <div class="modal-bg" id="wa_modal_bg">
+    <div class="modal-box" id="wa_modal_box">
+      <div class="ch">
+        <h3 style="display:flex;align-items:center;gap:8px;color:var(--green)">${I('wa', 18)} ${esc(waModal.title)}</h3>
+        <button type="button" class="icon-act" id="wa_close">${I('x', 14)}</button>
+      </div>
+
+      ${waModal.targets && waModal.targets.length ? `
+      <div style="margin-bottom:10px">
+        <div class="lbl" style="margin-bottom:6px;font-weight:700">Click a selected WhatsApp group to open & send:</div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          ${waModal.targets.map((tg, idx) => `
+            <button type="button" class="wa-pill" data-waglaunch="${idx}">
+              ${I('send', 13)} <span>${esc(tg.name)}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>` : ''}
+
+      <div class="lbl" style="font-weight:700;margin-bottom:4px">Formatted WhatsApp Message (editable before sending):</div>
+      <textarea id="wa_msg_editor" rows="9" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px">${esc(waModal.text)}</textarea>
+
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px">
+        <button type="button" class="btn ghost" id="wa_copy_only">${I('copy', 14)} Copy Text</button>
+        <button type="button" class="btn" style="background:#16A34A" id="wa_send_now">${I('wa', 15)} Open WhatsApp & Send</button>
+      </div>
+    </div>
+  </div>`;
+}
+// ... existing code ...
+  <div class="card" style="margin-top:16px">
+    <div class="ch">
+      <h3>Quick Work Update (Point-by-Point & Auto Hour Detection)</h3>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <label class="wa-toggle ${D.waAutoSend ? 'on' : ''}" title="Auto-send to selected WhatsApp groups when saved">
+          <input type="checkbox" id="q_wa_auto" ${D.waAutoSend ? 'checked' : ''}>
+          ${I('wa', 14)} <span>Auto-Send (${selectedAutoGroups().length})</span>
+        </label>
+        <button class="btn ghost sm" data-go="updates">${I('list', 14)} View Category Boxes (${D.upd.length})</button>
+      </div>
+    </div>
+    <div class="form">
+// ... existing code ...
+function updForm() {
+  const u = editing ? (D.upd.find(x => x.id === editing) || { date: today(), status: 'Completed', priority: 'Medium' }) : { date: today(), status: 'Completed', priority: 'Medium' };
+  return `<div class="card" style="margin-bottom:16px;border-color:var(--maroon)">
+    <div class="ch"><h3>${editing ? 'Edit' : 'Add'} Work Update</h3><button class="icon-act" id="f_x" title="Close">${I('x', 14)}</button></div>
+    <div class="form">
+      <input class="w" id="f_t" placeholder="Work title" value="${esc(u.title)}">
+      <textarea class="w" id="f_d" rows="4" placeholder="Write work points line-by-line (saved inside its Category Box below):&#10;- Task point 1 (2 hours)&#10;- Task point 2 (1.45 hours)">${esc(u.desc)}</textarea>
+      <select id="f_r"><option value="">Category / Responsibility (General Work)</option>${active().map(r => `<option value="${r.id}" ${u.resp === r.id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select>
+      <input type="date" id="f_dt" value="${u.date || today()}">
+      <div><div class="lbl">Start time (optional)</div><input type="time" id="f_s" value="${u.start || ''}"></div>
+      <div><div class="lbl">End time (optional)</div><input type="time" id="f_e" value="${u.end || ''}"></div>
+      <div class="pv" id="pv"></div>
+      <select id="f_st">${ST.map(x => `<option ${u.status === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
+      <select id="f_p">${['Low', 'Medium', 'High'].map(x => `<option ${u.priority === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
+      <input class="w" id="f_n" placeholder="Notes (optional)" value="${esc(u.notes)}">
+      <div class="w" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--bg);padding:8px 12px;border-radius:12px;border:1px solid var(--bd)">
+        <label class="wa-toggle ${D.waAutoSend ? 'on' : ''}">
+          <input type="checkbox" id="f_wa_auto" ${D.waAutoSend ? 'checked' : ''}>
+          ${I('wa', 15)} <span>Auto-Send to Selected WhatsApp Groups (${selectedAutoGroups().length} active)</span>
+        </label>
+        <button type="button" class="btn ghost sm" id="f_manage_wa">${I('users', 13)} Configure Groups</button>
+      </div>
+      <div class="w" style="display:flex;gap:8px">
+        <button class="btn" id="f_save">${I('check', 15)} Save Update</button>
+        <button class="btn ghost" id="f_x2">Cancel</button>
+      </div>
+    </div>
+  </div>`;
+}
+// ... existing code ...
+  return ph('Daily Updates', `<div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="wa-pill" id="u_wa_bulk" title="Send filtered/today updates to selected WhatsApp groups">${I('wa', 15)} Send to Selected Groups</button>
+    <button class="btn ghost" id="u_rep">${I('copy', 15)} Copy Report</button>
+    <button class="btn" id="u_add">${I('plus', 16)} Add Work Update</button>
+  </div>`)
+    + (flash ? `<div class="card" style="margin-bottom:16px;background:var(--maroon-soft);border-color:var(--maroon)">${flash}</div>` : '')
+    + (showForm ? updForm() : '')
+    + `<div class="card">
+      <div class="ch" style="margin-bottom:10px">
+        <h3>Category-Wise Fixed Work Boxes (${groups.size} Categories · ${l.length} Updates)</h3>
+        <span class="lbl">Click ${I('wa', 12)} on any card to send directly to WhatsApp</span>
+      </div>
+// ... existing code ...
+          <div class="cat-box ${boxCls}">
+            <div class="cat-box-hd">
+              <b title="${esc(catName)}">${I('folder', 15)} ${esc(catName)}</b>
+              <div style="display:flex;align-items:center;gap:5px">
+                <button type="button" class="icon-act wa" data-wacat="${esc(catName)}" title="Send ${esc(catName)} updates to WhatsApp">${I('send', 12)}</button>
+                <span class="badge maroon">${items.length} ${items.length === 1 ? 'item' : 'items'}</span>
+              </div>
+            </div>
+            <div class="cat-box-body">
+              ${items.map(u => {
+                const dm = dur(u), fromDesc = slotMin(u) === 0 && descVal(u) > 0;
+                return `
+                <div class="cat-item">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">
+                    <b style="font-size:13.5px;color:var(--tx)">${esc(u.title)}</b>
+                    <div style="display:flex;gap:4px;white-space:nowrap">
+                      <button type="button" class="icon-act wa" data-wa="${u.id}" title="Send Update to WhatsApp">${I('wa', 13)}</button>
+                      <button type="button" class="icon-act" data-e="${u.id}" title="Edit">${I('edit', 13)}</button>
+                      <button type="button" class="icon-act del" data-x="${u.id}" title="Delete">${I('trash', 13)}</button>
+                    </div>
+                  </div>
+// ... existing code ...
+  // Report modal triggers
+  const openReport = (d) => { reportDate = d || today(); reportModalOpen = true; notifOpen = false; render(); };
+  on('btn_report_hdr', () => openReport(today()));
+  on('ov_copy_rep', () => openReport(today()));
+  on('u_rep', () => openReport(fl.d || today()));
+  on('cal_copy_rep', () => openReport(selDay));
+
+  // WhatsApp Hub & Dispatch Triggers
+  on('btn_wa_hub', () => { waEditingGroupId = null; waModal = { mode: 'hub' }; notifOpen = false; render(); });
+  on('f_manage_wa', () => { waEditingGroupId = null; waModal = { mode: 'hub' }; render(); });
+  on('rep_wa_send', () => {
+    const txt = $('rep_text') ? $('rep_text').textContent : generateStandupText(reportDate);
+    reportModalOpen = false;
+    waModal = {
+      mode: 'bulk',
+      title: `Send Report (${reportDate}) to WhatsApp`,
+      text: txt,
+      targets: selectedAnyGroups().map(g => ({ id: g.id, name: g.name, target: g.target || '' }))
+    };
+    render();
+  });
+
+  on('u_wa_bulk', () => {
+    const targetDay = fl.d || today();
+    const list = D.upd.filter(u => u.date === targetDay);
+    if (!list.length) {
+      showToast('yellow', 'No Updates to Send', `No work updates found for ${targetDay}.`);
+      return;
+    }
+    waModal = {
+      mode: 'bulk',
+      title: `Broadcast ${list.length} Update(s) — ${targetDay}`,
+      text: formatBulkWorkWa('Daily Work Updates', list, targetDay),
+      targets: selectedAnyGroups().map(g => ({ id: g.id, name: g.name, target: g.target || '' }))
+    };
+    render();
+  });
+
+  q('[data-wa]').forEach(b => b.onclick = (ev) => {
+    ev.stopPropagation();
+    const u = D.upd.find(x => x.id === b.dataset.wa);
+    if (!u) return;
+    waModal = {
+      mode: 'single',
+      title: `WhatsApp Dispatch — ${u.title}`,
+      updateTitle: u.title,
+      text: formatSingleWorkWa(u),
+      targets: selectedAnyGroups().map(g => ({ id: g.id, name: g.name, target: g.target || '' }))
+    };
+    render();
+  });
+
+  q('[data-wacat]').forEach(b => b.onclick = (ev) => {
+    ev.stopPropagation();
+    const catName = b.dataset.wacat;
+    const catItems = D.upd.filter(u => categoryNameForUpdate(u) === catName && (!fl.d || u.date === fl.d));
+    if (!catItems.length) return;
+    waModal = {
+      mode: 'bulk',
+      title: `Category Dispatch — ${catName}`,
+      text: formatBulkWorkWa(`${catName} Updates`, catItems, fl.d || today()),
+      targets: selectedAnyGroups().map(g => ({ id: g.id, name: g.name, target: g.target || '' }))
+    };
+    render();
+  });
+
+  if ($('wa_modal_bg')) {
+    $('wa_modal_bg').onclick = () => { waModal = null; waEditingGroupId = null; render(); };
+    $('wa_modal_box').onclick = ev => ev.stopPropagation();
+    on('wa_close', () => { waModal = null; waEditingGroupId = null; render(); });
+
+    if ($('hub_global_auto')) {
+      $('hub_global_auto').onchange = () => { D.waAutoSend = $('hub_global_auto').checked; save(); render(); };
+    }
+    if ($('hub_tpl')) {
+      $('hub_tpl').onchange = () => { D.waTemplate = $('hub_tpl').value; save(); render(); };
+    }
+    on('wag_save', () => {
+      const name = $('wag_name').value.trim();
+      if (!name) return $('wag_name').focus();
+      const target = $('wag_target').value.trim();
+      const note = $('wag_note').value.trim();
+      if (waEditingGroupId) {
+        D.waGroups = D.waGroups.map(g => g.id === waEditingGroupId ? Object.assign({}, g, { name, target, note }) : g);
+        waEditingGroupId = null;
+      } else {
+        D.waGroups.push({ id: 'wag_' + uid(), name, target, note, selected: true, autoSend: true });
+      }
+      save(); render();
+      showToast('green', 'WhatsApp Group Saved', `"${name}" is ready for updates.`);
+    });
+
+    q('[data-wagsel]').forEach(cb => cb.onchange = () => {
+      const g = D.waGroups.find(x => x.id === cb.dataset.wagsel);
+      if (g) { g.selected = cb.checked; save(); render(); }
+    });
+    q('[data-wagauto]').forEach(btn => btn.onclick = () => {
+      const g = D.waGroups.find(x => x.id === btn.dataset.wagauto);
+      if (g) { g.autoSend = !g.autoSend; save(); render(); }
+    });
+    q('[data-wagedit]').forEach(btn => btn.onclick = () => { waEditingGroupId = btn.dataset.wagedit; render(); });
+    q('[data-wagdel]').forEach(btn => btn.onclick = () => {
+      D.waGroups = D.waGroups.filter(x => x.id !== btn.dataset.wagdel);
+      save(); render();
+    });
+
+    q('[data-waglaunch]').forEach(btn => btn.onclick = () => {
+      const idx = +btn.dataset.waglaunch;
+      const tg = waModal?.targets?.[idx];
+      const txt = $('wa_msg_editor') ? $('wa_msg_editor').value : waModal.text;
+      if (tg) openWhatsAppDirect(txt, tg.target, tg.name);
+    });
+
+    on('wa_copy_only', () => {
+      const txt = $('wa_msg_editor') ? $('wa_msg_editor').value : waModal.text;
+      copyTextFallback(txt);
+      showToast('green', 'Copied to Clipboard', 'WhatsApp message text copied.');
+    });
+
+    on('wa_send_now', () => {
+      const txt = $('wa_msg_editor') ? $('wa_msg_editor').value : waModal.text;
+      const firstTarget = waModal?.targets?.[0];
+      openWhatsAppDirect(txt, firstTarget?.target || '', firstTarget?.name || waModal.updateTitle || 'WhatsApp');
+    });
+  }
+// ... existing code ...
+  if ($('q_pv')) {
+    const updateQPv = () => renderPreviewBox('q_pv', today(), '', '', $('q_desc').value, $('q_title').value, null);
+    updateQPv();
+    $('q_title').oninput = updateQPv;
+    $('q_desc').oninput = updateQPv;
+    if ($('q_wa_auto')) {
+      $('q_wa_auto').onchange = () => { D.waAutoSend = $('q_wa_auto').checked; save(); };
+    }
+    on('q_save', () => {
+      const desc = $('q_desc').value.trim();
+      const firstLine = desc.split(/\r?\n/)[0]?.replace(/^[-*•\d.)]+\s*/, '').slice(0, 45) || '';
+      const t = $('q_title').value.trim() || firstLine;
+      if (!t) return $('q_title').focus();
+      const item = { id: uid(), title: t, desc, resp: '', date: today(), start: '', end: '', status: 'Completed', priority: 'Medium', notes: '' };
+      D.upd.push(item);
+      D.dismissed = D.dismissed.filter(x => !x.startsWith('sys_short_'));
+      const useAuto = $('q_wa_auto') ? $('q_wa_auto').checked : D.waAutoSend;
+      runAutoSendForUpdate(item, useAuto);
+      save(); render();
+      triggerWorkHourNotification('Work Update Added', t, dur(item), today());
+    });
+  }
+
+  if ($('f_wa_auto')) {
+    $('f_wa_auto').onchange = () => { D.waAutoSend = $('f_wa_auto').checked; save(); };
+  }
+
+  on('f_save', () => {
+    const t = $('f_t').value.trim(); if (!t) return $('f_t').focus();
+    const dt = $('f_dt').value || today();
+    const wasEdit = !!editing;
+    const o = { id: editing || uid(), title: t, desc: $('f_d').value.trim(), resp: $('f_r').value, date: dt, start: $('f_s').value, end: $('f_e').value, status: $('f_st').value, priority: $('f_p').value, notes: $('f_n').value.trim() };
+    if (editing) D.upd = D.upd.map(x => x.id === editing ? o : x); else D.upd.push(o);
+    D.dismissed = D.dismissed.filter(x => !x.startsWith('sys_short_'));
+    const useAuto = $('f_wa_auto') ? $('f_wa_auto').checked : D.waAutoSend;
+    runAutoSendForUpdate(o, useAuto);
+    save();
+    const m = dayMin(o.date), s = status(m);
+    flash = `Saved! Total for ${o.date}: <b style="color:${s.hex}">${hrs(m)}</b> ${stBadge(m)} (${s.detail})`;
+    showForm = false; editing = null; render();
+    triggerWorkHourNotification(wasEdit ? 'Work Update Edited' : 'Work Update Added', o.title, dur(o), o.date);
+  });
+// ... existing code ...
