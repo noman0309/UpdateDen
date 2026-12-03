@@ -1,1197 +1,1752 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Updatedeo — Smart Work Update & Hour Tracker</title>
-  <style>
-    :root {
-      --bg: #f4f6f9;
-      --bg2: #eef2f6;
-      --card: #ffffff;
-      --card-soft: #f8fafc;
-      --tx: #0f172a;
-      --tx2: #475569;
-      --bd: #e2e8f0;
-      --maroon: #7c2d12;
-      --maroon-soft: rgba(124, 45, 18, 0.1);
-      --orange: #ea580c;
-      --green: #16a34a;
-      --red: #dc2626;
-      --red-soft: rgba(220, 38, 38, 0.1);
-      --sky: #0284c7;
-      --yellow: #ca8a04;
-    }
+<html lang="en"><head><meta charset="utf-8"><title>Updatedeo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --bg:#F2F3F6;
+  --bg2:#E6E8EE;
+  --card:#FFFFFF;
+  --card-soft:#FAFBFD;
+  --tx:#23262E;
+  --tx2:#666D7A;
+  --bd:#DCE0E8;
+  /* Brand Vibe: Maroon + Gray + Orange */
+  --maroon:#7D1D3F;
+  --maroon-dark:#5A122C;
+  --maroon-soft:#F9EBF0;
+  --orange:#E86F2C;
+  --orange-soft:#FFF1E8;
+  --gray:#4B5563;
+  --gray-soft:#ECEEF2;
+  /* Dynamic Status Colors */
+  --green:#16A34A;
+  --green-soft:#E7F8EE;
+  --red:#DC2626;
+  --red-soft:#FEEBEB;
+  --sky:#0284C7;
+  --sky-soft:#E6F5FD;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px)
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:radial-gradient(circle at top right,#FBECE4 0%,var(--bg) 38%,#ECEEF3 100%);
+  color:var(--tx);
+  font:14px/1.5 'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  min-height:100vh
+}
+svg{flex-shrink:0}
+.wrap{max-width:1240px;margin:0 auto;padding:16px 20px 48px}
 
-    body.dark {
-      --bg: #0b1120;
-      --bg2: #111827;
-      --card: #161f33;
-      --card-soft: #1e293b;
-      --tx: #f8fafc;
-      --tx2: #94a3b8;
-      --bd: #283548;
-      --maroon: #fb923c;
-      --maroon-soft: rgba(251, 146, 60, 0.14);
-      --orange: #f97316;
-      --green: #22c55e;
-      --red: #f87171;
-      --red-soft: rgba(248, 113, 113, 0.14);
-      --sky: #38bdf8;
-      --yellow: #facc15;
-    }
+/* Auth Screen */
+.auth-wrap{
+  min-height:100vh;display:grid;place-items:center;padding:20px;
+  background:radial-gradient(circle at top left,#F9EBF0 0%,var(--bg) 45%,#FFF1E8 100%)
+}
+.auth-card{
+  width:100%;max-width:430px;background:var(--card);border:1px solid var(--bd);
+  border-radius:24px;padding:28px;box-shadow:0 20px 40px -15px rgba(125,29,63,.22)
+}
+.auth-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;color:var(--maroon);margin-bottom:6px}
+.auth-brand b{color:var(--orange)}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);padding:5px;border-radius:14px;margin:16px 0}
+.auth-tab{border:0;background:transparent;padding:9px;border-radius:10px;font:inherit;font-weight:700;color:var(--tx2);cursor:pointer;transition:.15s}
+.auth-tab.on{background:var(--maroon);color:#fff;box-shadow:0 4px 10px rgba(125,29,63,.3)}
+.auth-field{margin-bottom:12px}
+.auth-field label{display:block;font-size:12px;font-weight:700;color:var(--gray);margin-bottom:5px}
 
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--tx);
-      line-height: 1.5;
-    }
+/* Top Header */
+.hd{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  background:linear-gradient(135deg,var(--maroon-dark) 0%,var(--maroon) 65%,#99284F 100%);
+  color:#fff;padding:12px 18px;border-radius:20px;margin-bottom:18px;
+  box-shadow:0 10px 25px -10px rgba(125,29,63,.55)
+}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;white-space:nowrap;letter-spacing:-.2px;cursor:pointer}
+.logo b{color:#FFB07C}
+.mark{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,var(--orange),#F59E0B);color:#fff;display:grid;place-items:center;box-shadow:0 4px 10px rgba(232,111,44,.4)}
+.hr{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 
-    input, select, textarea, button {
-      font-family: inherit;
-      color: var(--tx);
-    }
+/* BD Live Clock Pill in Corner */
+.bd-clock{
+  display:flex;align-items:center;gap:8px;
+  background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.18);
+  padding:6px 12px;border-radius:12px;font-size:12px;line-height:1.25
+}
+.bd-clock .pulse{width:8px;height:8px;border-radius:50%;background:#4ADE80;box-shadow:0 0 0 3px rgba(74,222,128,.25)}
+.bd-clock b{font-variant-numeric:tabular-nums;font-size:13px;color:#FFD4B8}
+.bd-clock small{display:block;font-size:10.5px;color:rgba(255,255,255,.78)}
 
-    input, select, textarea {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--bd);
-      background: var(--card);
-      font-size: 13.5px;
-    }
+/* User Pill in Header */
+.user-pill{
+  display:flex;align-items:center;gap:9px;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
+  padding:5px 12px 5px 6px;border-radius:14px
+}
+.av{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--orange),#C2410C);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+.user-meta{line-height:1.2}
+.user-meta b{display:block;font-size:12.5px;color:#fff;max-width:165px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-meta small{display:block;font-size:10.5px;color:#FFD4B8;max-width:165px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-    .app {
-      max-width: 1160px;
-      margin: 0 auto;
-      padding: 16px;
-    }
+.ib{width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;cursor:pointer;position:relative;transition:.18s}
+.ib:hover{background:rgba(255,255,255,.22);transform:translateY(-1px)}
+.ib.dark{border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+.ib.dark:hover{border-color:var(--maroon);color:var(--maroon)}
+.ib.s{width:32px;height:32px;border-radius:10px}
+.dot{position:absolute;top:-5px;right:-5px;background:var(--orange);color:#fff;font-size:10px;font-weight:700;border-radius:99px;min-width:18px;height:18px;padding:0 4px;display:grid;place-items:center;border:2px solid var(--maroon)}
 
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      background: var(--card);
-      border: 1px solid var(--bd);
-      padding: 12px 16px;
-      border-radius: 16px;
-      margin-bottom: 16px;
-    }
+/* WhatsApp Controls */
+.wa-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 13px;border-radius:99px;font-size:12px;font-weight:700;
+  background:rgba(22,163,74,.14);color:#16A34A;
+  border:1px solid rgba(22,163,74,.35);cursor:pointer;transition:.15s
+}
+.hd .wa-pill{background:rgba(74,222,128,.16);color:#DCFCE7;border-color:rgba(74,222,128,.35)}
+.wa-pill:hover{background:#16A34A;color:#fff;border-color:#16A34A}
+.wa-toggle{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:7px 12px;border-radius:12px;font-size:12.5px;font-weight:700;
+  background:var(--bg2);border:1px solid var(--bd);color:var(--tx2);
+  cursor:pointer;user-select:none;transition:.15s
+}
+.wa-toggle.on{background:rgba(22,163,74,.12);border-color:rgba(22,163,74,.42);color:var(--green)}
+.wa-toggle input{width:auto;margin:0;accent-color:#16A34A;cursor:pointer}
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 18px;
-    }
+/* Notification Popover Dropdown + Toast Banner */
+.notif-wrap{position:relative}
+.notif-pop{
+  position:absolute;top:48px;right:0;width:360px;max-width:calc(100vw - 24px);
+  background:var(--card);color:var(--tx);border:1px solid var(--bd);
+  border-radius:18px;box-shadow:0 20px 45px -10px rgba(20,24,33,.28);
+  z-index:999;overflow:hidden;animation:popIn .16s ease
+}
+@keyframes popIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.notif-pop-hd{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:12px 15px;background:var(--maroon-soft);border-bottom:1px solid var(--bd)
+}
+.notif-pop-hd b{color:var(--maroon);font-size:13.5px}
+.notif-pop-body{max-height:330px;overflow-y:auto;padding:6px 12px}
+.notif-pop-ft{padding:10px 14px;border-top:1px solid var(--bd);background:var(--bg);display:flex;justify-content:space-between;align-items:center}
 
-    .bd-clock {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--bg2);
-      border: 1px solid var(--bd);
-      padding: 6px 12px;
-      border-radius: 12px;
-      font-size: 12.5px;
-    }
+/* Auto Toast Stack (Bottom Right Live Alerts) */
+.toast-stack{
+  position:fixed;bottom:18px;right:18px;z-index:1200;
+  display:flex;flex-direction:column;gap:10px;max-width:360px;width:calc(100vw - 36px);
+  pointer-events:none
+}
+.toast{
+  pointer-events:auto;background:var(--card);border:1px solid var(--bd);
+  border-left:5px solid var(--maroon);border-radius:14px;padding:12px 14px;
+  box-shadow:0 14px 30px -8px rgba(20,24,33,.25);
+  display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+  animation:slideUp .22s ease
+}
+.toast.red{border-left-color:var(--red);background:#FFF9F9}
+.toast.green{border-left-color:var(--green);background:#F6FDF9}
+.toast.sky{border-left-color:var(--sky);background:#F5FBFF}
+.toast.orange{border-left-color:var(--orange);background:#FFFBF7}
+@keyframes slideUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 
-    .bd-clock .pulse {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--green);
-      display: inline-block;
-    }
+/* Front Page Icon Navigation Dock */
+.nav-dock{
+  display:grid;grid-template-columns:repeat(8,1fr);gap:10px;
+  background:var(--card);border:1px solid var(--bd);border-radius:20px;
+  padding:10px;margin-bottom:18px;
+  box-shadow:0 4px 16px -6px rgba(35,38,46,.08)
+}
+.nav-tile{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  padding:11px 6px;border-radius:14px;border:1px solid transparent;
+  background:var(--bg);color:var(--gray);cursor:pointer;transition:.18s;text-align:center;position:relative
+}
+.nav-tile .nico{
+  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  background:#fff;color:var(--maroon);border:1px solid var(--bd);transition:.18s
+}
+.nav-tile span{font-size:11.5px;font-weight:700;line-height:1.2}
+.nav-tile .nbadge{
+  position:absolute;top:6px;right:6px;background:var(--red);color:#fff;
+  font-size:10px;font-weight:800;border-radius:99px;min-width:17px;height:17px;padding:0 4px;display:grid;place-items:center
+}
+.nav-tile:hover{background:var(--orange-soft);color:var(--maroon);border-color:rgba(232,111,44,.3);transform:translateY(-1px)}
+.nav-tile:hover .nico{background:var(--orange);color:#fff;border-color:var(--orange)}
+.nav-tile.on{
+  background:linear-gradient(135deg,var(--maroon),#9A254E);
+  color:#fff;border-color:var(--maroon);
+  box-shadow:0 6px 14px -4px rgba(125,29,63,.45)
+}
+.nav-tile.on .nico{background:rgba(255,255,255,.18);color:#FFD4B8;border-color:rgba(255,255,255,.25)}
 
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 8px 14px;
-      border-radius: 11px;
-      border: 1px solid transparent;
-      background: var(--maroon);
-      color: #fff;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      transition: .15s;
-    }
-    .btn:hover { opacity: 0.92; }
-    .btn.orange { background: var(--orange); color: #fff; }
-    .btn.ghost { background: var(--bg2); color: var(--tx); border-color: var(--bd); }
-    .btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 9px; }
+/* Auto Alert Banner Strip on Front Page */
+.alert-strip{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:11px 16px;border-radius:16px;margin-bottom:16px;border:1px solid var(--bd);font-size:13px
+}
+.alert-strip.red{background:var(--red-soft);border-color:rgba(220,38,38,.3);color:var(--red)}
+.alert-strip.green{background:var(--green-soft);border-color:rgba(22,163,74,.3);color:var(--green)}
+.alert-strip.sky{background:var(--sky-soft);border-color:rgba(2,132,199,.3);color:var(--sky)}
 
-    .icon-act {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      border: 1px solid var(--bd);
-      background: var(--bg2);
-      color: var(--tx2);
-      cursor: pointer;
-      transition: .15s;
-    }
-    .icon-act:hover { color: var(--tx); }
-    .icon-act.del:hover { color: var(--red); border-color: var(--red); background: var(--red-soft); }
-    .icon-act.wa { color: #16A34A; border-color: rgba(22, 163, 74, 0.28); background: rgba(22, 163, 74, 0.08); }
-    .icon-act.wa:hover { color: #fff; background: #16A34A; border-color: #16A34A; }
+/* Layout & Cards */
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:1fr 1fr}
+.col{display:grid;gap:16px;align-content:start}
+.card{
+  background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:18px;
+  box-shadow:0 4px 16px -8px rgba(35,38,46,.08)
+}
+.card h3{margin:0;font-size:15px;font-weight:700;color:var(--tx)}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap}
+.lbl{color:var(--tx2);font-size:12px}
+.big{font-size:24px;font-weight:800;margin-top:6px;letter-spacing:-.3px}
+.ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px;flex-wrap:wrap}
+.ph h1{margin:0;font-size:22px;font-weight:800;color:var(--maroon)}
 
-    .wa-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 5px 11px; border-radius: 99px; font-size: 12px; font-weight: 700;
-      background: rgba(22, 163, 74, 0.12); color: #16A34A;
-      border: 1px solid rgba(22, 163, 74, 0.32); cursor: pointer; transition: .15s;
-    }
-    .wa-pill:hover { background: #16A34A; color: #fff; }
-    .wa-toggle {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 7px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 700;
-      background: var(--bg2); border: 1px solid var(--bd); color: var(--tx2);
-      cursor: pointer; user-select: none; transition: .15s;
-    }
-    .wa-toggle.on {
-      background: rgba(22, 163, 74, 0.12); border-color: rgba(22, 163, 74, 0.42); color: var(--green);
-    }
-    .wa-toggle input { width: auto; margin: 0; accent-color: #16A34A; cursor: pointer; }
+/* Buttons & Icon Actions */
+.btn{
+  background:linear-gradient(135deg,var(--maroon),#99284F);
+  color:#fff;border:0;border-radius:12px;padding:10px 15px;font:inherit;font-weight:600;
+  cursor:pointer;display:inline-flex;align-items:center;gap:7px;justify-content:center;
+  transition:.18s;box-shadow:0 4px 12px -4px rgba(125,29,63,.45)
+}
+.btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn.orange{background:linear-gradient(135deg,var(--orange),#D95D1E);box-shadow:0 4px 12px -4px rgba(232,111,44,.5)}
+.btn.ghost{background:var(--bg);color:var(--tx);border:1px solid var(--bd);box-shadow:none}
+.btn.ghost:hover{border-color:var(--maroon);color:var(--maroon);background:var(--maroon-soft)}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:10px}
+.icon-act{
+  width:34px;height:34px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);
+  color:var(--tx);display:inline-grid;place-items:center;cursor:pointer;transition:.15s
+}
+.icon-act:hover{border-color:var(--maroon);color:var(--maroon);background:var(--maroon-soft)}
+.icon-act.del{color:var(--red);border-color:rgba(220,38,38,.25);background:var(--red-soft)}
+.icon-act.del:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.icon-act.wa{color:#16A34A;border-color:rgba(22,163,74,.28);background:rgba(22,163,74,.08)}
+.icon-act.wa:hover{color:#fff;background:#16A34A;border-color:#16A34A}
 
-    .card {
-      background: var(--card); border: 1px solid var(--bd);
-      border-radius: 16px; padding: 16px;
-    }
+/* Inputs */
+input,select,textarea{
+  width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;
+  background:var(--bg);color:var(--tx);font:inherit;transition:.15s
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--orange);background:#fff;box-shadow:0 0 0 3px rgba(232,111,44,.14)}
+.form{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.form .w{grid-column:1/-1}
 
-    .ch {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-    .ch h3 { margin: 0; font-size: 15px; }
+/* Dynamic Status Badges & Colors */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700}
+.badge.green{background:var(--green-soft);color:var(--green);border:1px solid rgba(22,163,74,.25)}
+.badge.red{background:var(--red-soft);color:var(--red);border:1px solid rgba(220,38,38,.25)}
+.badge.sky{background:var(--sky-soft);color:var(--sky);border:1px solid rgba(2,132,199,.25)}
+.badge.orange{background:var(--orange-soft);color:var(--orange);border:1px solid rgba(232,111,44,.25)}
+.badge.maroon{background:var(--maroon-soft);color:var(--maroon);border:1px solid rgba(125,29,63,.25)}
+.badge.gray{background:var(--gray-soft);color:var(--gray);border:1px solid var(--bd)}
 
-    .form {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-    .form .w { grid-column: 1 / -1; }
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--bd)}.row:first-child{border-top:0}
+.bar{height:8px;background:var(--bg2);border-radius:9px;margin:4px 0 10px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;transition:width .3s,background .3s}
 
-    .lbl { font-size: 12px; color: var(--tx2); }
-    .pv {
-      background: var(--bg2);
-      border: 1px dashed var(--bd);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 12.5px;
-      color: var(--tx2);
-    }
+/* Preserved Line-by-Line / Point Formatting for Description */
+.desc-box{
+  margin-top:6px;padding:9px 12px;border-radius:12px;
+  background:var(--bg);border:1px solid var(--bd);
+  color:var(--tx);font-size:13px;line-height:1.55;
+  white-space:pre-line;word-break:break-word
+}
+.desc-list{margin:6px 0 0;padding-left:18px;color:var(--tx);font-size:13px;line-height:1.55}
+.desc-list li{margin-bottom:2px}
 
-    .grid-cats {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 12px;
-    }
-    .cat-box {
-      border: 1px solid var(--bd);
-      border-radius: 14px;
-      background: var(--card-soft);
-      overflow: hidden;
-    }
-    .cat-box-hd {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 12px;
-      background: var(--bg2);
-      border-bottom: 1px solid var(--bd);
-    }
-    .cat-box-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-    .cat-item {
-      background: var(--card);
-      border: 1px solid var(--bd);
-      border-radius: 10px;
-      padding: 10px;
-    }
+/* Category Boxes */
+.grid-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.cat-box{border:1px solid var(--bd);border-radius:14px;background:var(--card-soft);overflow:hidden}
+.cat-box-hd{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--bg2);border-bottom:1px solid var(--bd)}
+.cat-box-body{padding:10px;display:flex;flex-direction:column;gap:8px}
+.cat-item{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px}
 
-    .row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--bd);
-    }
-    .row:last-child { border-bottom: none; }
+/* Hero Card */
+.hero{
+  background:linear-gradient(135deg,#FFFFFF 0%,var(--maroon-soft) 60%,var(--orange-soft) 100%);
+  border-color:rgba(125,29,63,.18)
+}
+.hero h2{margin:6px 0 4px;font-size:22px;color:var(--maroon);line-height:1.25}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{display:inline-flex;gap:6px;align-items:center;background:#fff;border:1px solid var(--bd);border-radius:99px;padding:5px 12px;font-size:12px;font-weight:700;color:var(--tx)}
 
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 99px;
-      font-size: 11px;
-      font-weight: 700;
-      margin-left: 4px;
-    }
-    .badge.green { background: rgba(22, 163, 74, 0.14); color: var(--green); }
-    .badge.gray { background: var(--bg2); color: var(--tx2); }
-    .badge.sky { background: rgba(2, 132, 199, 0.14); color: var(--sky); }
-    .badge.maroon { background: var(--maroon-soft); color: var(--maroon); }
+/* Live Progress Circle */
+.ring{display:grid;place-items:center;position:relative;margin:6px 0 12px}
+.ring .t{position:absolute;text-align:center}
+.ring .t b{font-size:30px;display:block;line-height:1.1}
+.st .card{padding:15px;transition:.18s}
+.st .card:hover{transform:translateY(-2px);border-color:rgba(125,29,63,.3)}
+.ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-weight:700}
+.ic.green{background:var(--green-soft);color:var(--green)}
+.ic.red{background:var(--red-soft);color:var(--red)}
+.ic.sky{background:var(--sky-soft);color:var(--sky)}
+.ic.orange{background:var(--orange-soft);color:var(--orange)}
+.ic.maroon{background:var(--maroon-soft);color:var(--maroon)}
+.ic.gray{background:var(--gray-soft);color:var(--gray)}
 
-    .empty { text-align: center; color: var(--tx2); padding: 18px; font-size: 13px; }
+.timer{font-size:44px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;margin:10px 0;color:var(--maroon)}
 
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55);
-      display: flex; align-items: center; justify-content: center;
-      padding: 14px; z-index: 999;
-    }
-    .modal-box {
-      width: 100%; max-width: 540px; background: var(--card);
-      border: 1px solid var(--bd); border-radius: 18px;
-      padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.35);
-      max-height: 88vh; overflow-y: auto;
-    }
-    .modal-box.wide { max-width: 740px; }
-    .report-pre {
-      background: var(--bg); border: 1px solid var(--bd); border-radius: 12px;
-      padding: 12px; white-space: pre-wrap; font-size: 12.5px;
-    }
+/* Calendar with Green / Red / Sky Blue */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .h{text-align:center;color:var(--tx2);font-size:11px;font-weight:700}
+.day{border:1px solid var(--bd);border-radius:10px;min-height:56px;padding:6px;background:var(--card);cursor:pointer;font-size:11px;overflow:hidden;transition:.15s}
+.day:hover{border-color:var(--maroon)}
+.cal.c .day{min-height:0;aspect-ratio:1;border-radius:12px;display:grid;place-items:center;padding:0;border:1px solid var(--bd);background:var(--bg);font-weight:600}
+.day.green{background:var(--green-soft);color:var(--green);border-color:rgba(22,163,74,.35)}
+.day.red{background:var(--red-soft);color:var(--red);border-color:rgba(220,38,38,.3)}
+.day.sky{background:var(--sky-soft);color:var(--sky);border-color:rgba(2,132,199,.35)}
+.day.today{outline:2.5px solid var(--maroon);outline-offset:1px}
 
-    .toast-wrap {
-      position: fixed;
-      right: 16px;
-      bottom: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      z-index: 1200;
-    }
-    .toast {
-      background: var(--card);
-      border: 1px solid var(--bd);
-      border-left: 4px solid var(--sky);
-      border-radius: 12px;
-      padding: 10px 14px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-      max-width: 340px;
-      font-size: 12.5px;
-    }
-    .toast.green { border-left-color: var(--green); }
-    .toast.yellow { border-left-color: var(--yellow); }
+/* Planner & Chart */
+.pl{position:relative;overflow:hidden}
+.hrs{position:relative;height:22px;border-bottom:1px solid var(--bd);font-size:11px;color:var(--tx2)}.hrs span{position:absolute;transform:translateX(-50%)}
+.lanes{position:relative;height:140px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(14.2857% - 1px),var(--bd) calc(14.2857% - 1px),var(--bd) 14.2857%)}
+.ev{position:absolute;height:38px;border-radius:10px;padding:4px 9px;overflow:hidden;white-space:nowrap;background:var(--orange-soft);color:var(--orange);border:1px solid rgba(232,111,44,.3);margin-top:6px}
+.ev.g{background:var(--green-soft);color:var(--green);border-color:rgba(22,163,74,.3)}
+.ev.m{background:var(--red-soft);color:var(--red);border-color:rgba(220,38,38,.3)}
+.ev small{display:block;opacity:.85}
+.chart{display:flex;align-items:flex-end;gap:8px;height:155px;border-bottom:1px solid var(--bd)}
+.chart .c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;align-items:center;font-size:11px;font-weight:600;color:var(--tx2)}
+.chart i{width:68%;display:block;border-radius:8px 8px 0 0;min-height:4px;transition:.3s}
+.empty{color:var(--tx2);padding:18px 0;text-align:center}
+.pv{grid-column:1/-1;border-radius:12px;padding:12px 14px;font-size:13px;border:1px solid var(--bd);background:var(--bg)}
 
-    .auth-box {
-      max-width: 420px;
-      margin: 48px auto;
-    }
+/* Modals */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(0,0,0,.55);
+  display:flex;align-items:center;justify-content:center;
+  padding:14px;z-index:1100
+}
+.modal-box{
+  width:100%;max-width:540px;background:var(--card);
+  border:1px solid var(--bd);border-radius:18px;
+  padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.35);
+  max-height:88vh;overflow-y:auto
+}
+.modal-box.wide{max-width:740px}
 
-    @media (max-width: 640px) {
-      .form { grid-template-columns: 1fr; }
-    }
-  </style>
-</head>
-<body>
-  <div id="root"></div>
-  <div class="toast-wrap" id="toasts"></div>
+@media(max-width:960px){
+  .nav-dock{grid-template-columns:repeat(4,1fr)}
+  .g3{grid-template-columns:1fr 1fr}
+  .ov>.col:first-child{grid-column:1/-1}
+}
+@media(max-width:600px){
+  .nav-dock{grid-template-columns:repeat(4,1fr);gap:6px;padding:8px}
+  .nav-tile{padding:8px 4px}
+  .nav-tile span{font-size:10.5px}
+  .g3,.g2,.form{grid-template-columns:1fr}
+  .wrap{padding:12px}
+}
+</style></head><body>
+<div id="root"></div>
+<div class="toast-stack" id="toasts"></div>
 
-  <script>
-    const ST = ['Completed', 'In Progress', 'Pending', 'Blocked'];
-    const DEF_RESP = () => ([
-      { id: 'r_ops', name: 'Operations & Support', active: true },
-      { id: 'r_adm', name: 'Student & Admission', active: true },
-      { id: 'r_tech', name: 'Tech & Portal', active: true }
-    ]);
+<script>
+const TZ='Asia/Dhaka';
+const AUTH_KEY='updatedeo_auth_v1';
+const USERS_KEY='updatedeo_users_v1';
 
-    const IC = {
-      plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
-      edit: '<path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>',
-      trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>',
-      check: '<polyline points="20 6 9 17 4 12"/>',
-      list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
-      folder: '<path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>',
-      x: '<path d="M18 6L6 18M6 6l12 12"/>',
-      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
-      moon: '<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>',
-      copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>',
-      flame: '<path d="M8.5 14.5A2.5 2.5 0 0011 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 11-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 002.5 2.5z"/>',
-      wa: '<path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/><path d="M9 10c0 2.5 2.5 5 5 5l1.3-1.3a.7.7 0 01.8-.1l1.7.8a.7.7 0 01.4.7c0 1.2-1 2.2-2.2 2.2-4.4 0-8-3.6-8-8 0-1.2 1-2.2 2.2-2.2a.7.7 0 01.7.4l.8 1.7a.7.7 0 01-.1.8L10 10z"/>',
-      send: '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>',
-      users: '<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>'
+const IC={
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  check:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>',
+  spark:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 17l.7 1.8 1.8.7-1.8.7L19 22l-.7-1.8-1.8-.7 1.8-.7z"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+  bell:'<path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  play:'<path d="M6 4l14 8-14 8z"/>',
+  pause:'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>',
+  stop:'<rect x="5" y="5" width="14" height="14" rx="2"/>',
+  edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',
+  trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
+  arch:'<rect x="3" y="3" width="18" height="5" rx="1"/><path d="M5 8v12h14V8M10 12h4"/>',
+  zap:'<path d="M13 2L3 14h9l-1 8 10-12h-9z"/>',
+  folder:'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',
+  arrow:'<path d="M7 17L17 7M8 7h9v9"/>',
+  left:'<path d="M15 18l-6-6 6-6"/>',
+  right:'<path d="M9 18l6-6-6-6"/>',
+  dl:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
+  hourglass:'<path d="M6 2h12M6 22h12M7 2c0 6 5 6 5 10s-5 4-5 10M17 2c0 6-5 6-5 10s5 4 5 10"/>',
+  logout:'<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>',
+  x:'<path d="M18 6L6 18M6 6l12 12"/>',
+  copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>',
+  wa:'<path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/><path d="M9 10c0 2.5 2.5 5 5 5l1.3-1.3a.7.7 0 01.8-.1l1.7.8a.7.7 0 01.4.7c0 1.2-1 2.2-2.2 2.2-4.4 0-8-3.6-8-8 0-1.2 1-2.2 2.2-2.2a.7.7 0 01.7.4l.8 1.7a.7.7 0 01-.1.8L10 10z"/>',
+  send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>',
+  users:'<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>'
+};
+const I=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]||''}</svg>`;
+
+const NAV=[
+  ['overview','Overview','grid'],
+  ['updates','Daily Updates','list'],
+  ['resp','Responsibilities','check'],
+  ['hours','Working Hours','clock'],
+  ['cal','Calendar','cal'],
+  ['an','Analytics','chart'],
+  ['notif','Notifications','bell'],
+  ['ai','AI Advisor','spark']
+];
+
+const SEED=['Student Support','Attendance Management','Result Uploading','Course Material Uploading','Admission Support','Re-admission Support','Technical Support','WhatsApp Group Management','Telegram Group Management','Student Communication','Course Information Updates','Educational Directory Management','Teacher Coordination','Administrative Support'];
+const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:TZ});
+const DEF_RESP=()=>SEED.map((n,i)=>({id:'r'+i,name:n,pri:'Medium',freq:'Daily',man:true,exp:30,dl:'',arch:false}));
+const $=id=>document.getElementById(id);
+const q=sel=>Array.from(document.querySelectorAll(sel));
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+
+function nameFromEmail(email){
+  const clean=String(email||'').trim().toLowerCase();
+  if(!clean)return 'User';
+  if(clean==='abdullaalnoman1122@gmail.com' || (clean.includes('abdulla') && clean.includes('noman'))){
+    return 'Abdulla Al Noman';
+  }
+  const local=clean.split('@')[0].replace(/[0-9._-]+/g,' ').trim();
+  if(!local)return 'User';
+  return local.split(/\s+/).map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+}
+
+function getUsers(){
+  let u={};
+  try{u=JSON.parse(localStorage.getItem(USERS_KEY))||{}}catch(e){}
+  if(!u['abdullaalnoman1122@gmail.com']){
+    u['abdullaalnoman1122@gmail.com']={
+      email:'abdullaalnoman1122@gmail.com',
+      pass:'noman1234',
+      name:'Abdulla Al Noman'
     };
-    const I = (n, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n] || ''}</svg>`;
+    try{localStorage.setItem(USERS_KEY,JSON.stringify(u))}catch(e){}
+  }
+  return u;
+}
 
-    const $ = id => document.getElementById(id);
-    const q = sel => Array.from(document.querySelectorAll(sel));
-    const uid = () => 'id_' + Math.random().toString(36).slice(2, 9) + '_' + Date.now().toString(36);
-    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+function saveUsers(u){
+  try{localStorage.setItem(USERS_KEY,JSON.stringify(u))}catch(e){}
+}
 
-    function bdLiveClockStr() {
-      const now = new Date();
-      const timeStr = now.toLocaleTimeString('en-US', { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      const dateStr = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' });
-      return { timeStr, dateStr };
-    }
-    const today = () => bdLiveClockStr().dateStr;
+function getSession(){
+  try{return JSON.parse(localStorage.getItem(AUTH_KEY))}catch(e){return null}
+}
 
-    function nameFromEmail(email) {
-      if (!email) return 'Team Member';
-      const base = email.split('@')[0].replace(/[._-]+/g, ' ');
-      return base.replace(/\b\w/g, c => c.toUpperCase());
-    }
+function setSession(user){
+  try{
+    if(user)localStorage.setItem(AUTH_KEY,JSON.stringify(user));
+    else localStorage.removeItem(AUTH_KEY);
+  }catch(e){}
+}
 
-    let currentUser = null;
-    try { currentUser = JSON.parse(localStorage.getItem('updatedeo_user_v1') || 'null'); } catch (e) {}
-    let darkMode = localStorage.getItem('updatedeo_theme_v1') === 'dark';
-    if (darkMode) document.body.classList.add('dark');
+let currentUser=getSession();
+let authMode='login';
+let authErr='';
 
-    const userDataKey = () => `updatedeo_data_v1_${(currentUser?.email || 'guest').toLowerCase()}`;
+function defaultWaGroups(){
+  return [
+    {id:'wag_1',name:'Daily Work & Standup Group',target:'',note:'Main daily progress & hour report',selected:true,autoSend:true},
+    {id:'wag_2',name:'Student & Admission Ops',target:'',note:'Support, attendance & admission updates',selected:true,autoSend:true},
+    {id:'wag_3',name:'Tech & Result Team',target:'',note:'Technical issues, portal & result updates',selected:false,autoSend:false}
+  ];
+}
 
-    let D = {
-      upd: [],
-      resp: DEF_RESP(),
-      ses: [],
-      tm: { run: false, pause: false, acc: 0, t0: 0, mode: 'std', pomoMin: 25, pomoPhase: 'focus' },
-      notifs: [],
-      dismissed: [],
-      waGroups: [],
-      waAutoSend: true,
-      waTemplate: 'structured',
-      waLog: []
-    };
+let D={
+  upd:[],resp:DEF_RESP(),ses:[],tm:{run:false,pause:false,acc:0,t0:0},
+  notifs:[],dismissed:[],waGroups:defaultWaGroups(),waAutoSend:true,waTemplate:'structured',waLog:[]
+};
 
-    function defaultWaGroups() {
-      return [
-        {
-          id: 'wag_1',
-          name: 'Daily Work & Standup Group',
-          target: '',
-          note: 'Main daily progress & hour report',
-          selected: true,
-          autoSend: true
-        },
-        {
-          id: 'wag_2',
-          name: 'Student & Admission Ops',
-          target: '',
-          note: 'Support, attendance & admission updates',
-          selected: true,
-          autoSend: true
-        },
-        {
-          id: 'wag_3',
-          name: 'Tech & Result Team',
-          target: '',
-          note: 'Technical issues, portal & result updates',
-          selected: false,
-          autoSend: false
-        }
-      ];
-    }
+function userDataKey(){
+  return 'updatedeo_data_'+(currentUser?currentUser.email.toLowerCase():'guest');
+}
 
-    function loadUserData() {
-      let raw = {};
-      try { raw = JSON.parse(localStorage.getItem(userDataKey()) || '{}') || {}; } catch (e) {}
-      D = {
-        upd: Array.isArray(raw.upd) ? raw.upd : [],
-        resp: Array.isArray(raw.resp) && raw.resp.length ? raw.resp : DEF_RESP(),
-        ses: Array.isArray(raw.ses) ? raw.ses : [],
-        tm: Object.assign({ run: false, pause: false, acc: 0, t0: 0, mode: 'std', pomoMin: 25, pomoPhase: 'focus' }, raw.tm || {}),
-        notifs: Array.isArray(raw.notifs) ? raw.notifs : [],
-        dismissed: Array.isArray(raw.dismissed) ? raw.dismissed : [],
-        waGroups: Array.isArray(raw.waGroups) && raw.waGroups.length ? raw.waGroups : defaultWaGroups(),
-        waAutoSend: typeof raw.waAutoSend === 'boolean' ? raw.waAutoSend : true,
-        waTemplate: ['structured', 'compact', 'bangla'].includes(raw.waTemplate) ? raw.waTemplate : 'structured',
-        waLog: Array.isArray(raw.waLog) ? raw.waLog : []
-      };
-      if (!Array.isArray(raw.waGroups)) save();
-    }
+function loadUserData(){
+  let raw=null;
+  try{
+    raw=JSON.parse(localStorage.getItem(userDataKey()))||JSON.parse(localStorage.getItem('mywork_v3'))||JSON.parse(localStorage.getItem('mywork_v2'));
+  }catch(e){}
+  if(!raw||typeof raw!=='object')raw={};
+  D={
+    upd:Array.isArray(raw.upd)?raw.upd:[],
+    resp:Array.isArray(raw.resp)&&raw.resp.length?raw.resp:DEF_RESP(),
+    ses:Array.isArray(raw.ses)?raw.ses:[],
+    tm:Object.assign({run:false,pause:false,acc:0,t0:0},raw.tm||{}),
+    notifs:Array.isArray(raw.notifs)?raw.notifs:[],
+    dismissed:Array.isArray(raw.dismissed)?raw.dismissed:[],
+    waGroups:Array.isArray(raw.waGroups)&&raw.waGroups.length?raw.waGroups:defaultWaGroups(),
+    waAutoSend:typeof raw.waAutoSend==='boolean'?raw.waAutoSend:true,
+    waTemplate:['structured','compact','bangla'].includes(raw.waTemplate)?raw.waTemplate:'structured',
+    waLog:Array.isArray(raw.waLog)?raw.waLog:[]
+  };
+}
+const save=()=>{try{localStorage.setItem(userDataKey(),JSON.stringify(D))}catch(e){}};
 
-    const save = () => { try { localStorage.setItem(userDataKey(), JSON.stringify(D)); } catch (e) {} };
-    const active = () => D.resp.filter(r => r.active !== false);
+const MIN=207; // 3.45 hours
+const STD=240;
+const NEAR=360;
+const OT=480; // 8.00 hours
 
-    function hrs(mins) {
-      const m = Math.max(0, Math.round(Number(mins) || 0));
-      const h = Math.floor(m / 60);
-      const rem = m % 60;
-      if (!h) return `${rem}m`;
-      if (!rem) return `${h}h`;
-      return `${h}h ${rem}m`;
-    }
+function status(m){
+  const fill = m >= MIN;
+  const ot = m > OT;
+  const near = m >= NEAR && !ot;
+  const shortMin = Math.max(0, MIN - m);
+  const overMin = Math.max(0, m - OT);
 
-    function slotMin(u) {
-      if (!u.start || !u.end) return 0;
-      const [sh, sm] = u.start.split(':').map(Number);
-      const [eh, em] = u.end.split(':').map(Number);
-      if ([sh, sm, eh, em].some(Number.isNaN)) return 0;
-      let diff = (eh * 60 + em) - (sh * 60 + sm);
-      if (diff < 0) diff += 24 * 60;
-      return diff;
-    }
+  if(ot){
+    return {fill:true,near:false,ot:true,shortMin:0,overMin,label:'Overtime',detail:`+${hrs(overMin)} overtime`,cls:'sky',hex:'#0284C7'};
+  }
+  if(fill){
+    return {fill:true,near,ot:false,shortMin:0,overMin:0,label:near?'Hour Fill Up (Near OT)':'Hour Fill Up',detail:near?`${hrs(OT-m)} left before OT`:'3.45h Target Filled',cls:'green',hex:'#16A34A'};
+  }
+  return {fill:false,near:false,ot:false,shortMin,overMin:0,label:'Short Hour',detail:`${hrs(shortMin)} short of 3.45h`,cls:'red',hex:'#DC2626'};
+}
 
-    function descVal(u) {
-      const txt = String(u.desc || '');
-      let total = 0;
-      const re = /(\d+(?:\.\d+)?)\s*(hours?|hrs?|hr|h|minutes?|mins?|min|m)\b/gi;
-      let match;
-      while ((match = re.exec(txt)) !== null) {
-        const val = parseFloat(match[1]);
-        const unit = match[2].toLowerCase();
-        if (unit.startsWith('h')) total += val * 60;
-        else total += val;
-      }
-      return Math.round(total);
-    }
+const hrs=m=>(m/60).toFixed(2)+(m===60?' Hour':' Hours');
+const tmin=t=>t&&/^\d{2}:\d{2}$/.test(t)?+t.slice(0,2)*60+ +t.slice(3):0;
+const bn2en=s=>String(s||'').replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
 
-    const dur = u => slotMin(u) || descVal(u);
-    const dayMin = d => D.upd.filter(u => u.date === d).reduce((acc, u) => acc + dur(u), 0);
-    const status = m => m >= 360
-      ? { label: 'Full Day Target Met', hex: 'var(--green)', detail: '6h+ logged' }
-      : m > 0
-        ? { label: 'In Progress', hex: 'var(--orange)', detail: `${hrs(360 - m)} remaining to 6h` }
-        : { label: 'No Hours Logged', hex: 'var(--tx2)', detail: 'Add task hours to track' };
+function descMin(text){
+  const s=bn2en(String(text||'')).toLowerCase();
+  if(!s.trim())return 0;
+  let total=0;
+  const hrRe=/(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hour|hours|ঘণ্টা|ঘন্টা)(?![a-z])/g;
+  let m;
+  while((m=hrRe.exec(s))!==null){
+    const val=parseFloat(m[1]);
+    if(val>0&&val<=24)total+=Math.round(val*60);
+  }
+  const minRe=/(\d+(?:\.\d+)?)\s*(?:m|min|mins|minute|minutes|মিনিট)(?![a-z])/g;
+  while((m=minRe.exec(s))!==null){
+    const val=parseFloat(m[1]);
+    if(val>0&&val<=1440)total+=Math.round(val);
+  }
+  return total;
+}
 
-    function showToast(type, title, msg) {
-      const wrap = $('toasts');
-      if (!wrap) return;
-      const el = document.createElement('div');
-      el.className = `toast ${type || ''}`;
-      el.innerHTML = `<b>${esc(title)}</b><div class="lbl">${esc(msg)}</div>`;
-      wrap.appendChild(el);
-      setTimeout(() => el.remove(), 4200);
-    }
+const slotMin=u=>u.start&&u.end&&tmin(u.end)>tmin(u.start)?tmin(u.end)-tmin(u.start):0;
+const descVal=u=>descMin((u.desc||'')+' '+(u.title||''));
+const dur=u=>slotMin(u)||descVal(u);
 
-    function pushAutoNotif(type, title, body) {
-      D.notifs.unshift({ id: uid(), type, title, body, time: bdLiveClockStr().timeStr });
-      D.notifs = D.notifs.slice(0, 30);
-    }
+function updMin(d){
+  const list=D.upd.filter(u=>u.date===d);
+  let slotTotal=0,e=-1;
+  list.filter(u=>slotMin(u)>0)
+    .map(u=>[tmin(u.start),tmin(u.end)])
+    .sort((a,b)=>a[0]-b[0])
+    .forEach(([a,b])=>{const s=Math.max(a,e);if(b>s)slotTotal+=b-s;e=Math.max(e,b)});
+  const extraFromDesc=list.filter(u=>slotMin(u)===0).reduce((acc,u)=>acc+descVal(u),0);
+  return slotTotal+extraFromDesc;
+}
 
-    function triggerWorkHourNotification(head, itemTitle, itemMin, dt) {
-      const tot = dayMin(dt);
-      showToast('green', head, `${itemTitle}${itemMin ? ` (${hrs(itemMin)})` : ''} · Day total: ${hrs(tot)}`);
-    }
+const sesMin=d=>D.ses.filter(s=>s.date===d).reduce((a,s)=>a+s.min,0);
+const elapsed=()=>{const t=D.tm;return t.acc+(t.run&&!t.pause?Math.max(0,Date.now()-t.t0):0)};
+const liveExtraMin=d=>d===today()?Math.floor(elapsed()/60000):0;
+const dayMin=d=>updMin(d)+sesMin(d)+liveExtraMin(d);
 
-    function copyTextFallback(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(ta);
-    }
+const fmt=ms=>{const s=Math.max(0,Math.floor(ms/1000));return[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':')};
+const doneToday=()=>new Set(D.upd.filter(u=>u.date===today()&&u.status==='Completed'&&u.resp).map(u=>u.resp));
+const active=()=>D.resp.filter(r=>!r.arch);
 
-    // =========================================================================
-    // 4B. WHATSAPP FORMATTER, DIRECT DISPATCH & GROUP AUTO-SEND ENGINE
-    // =========================================================================
-    let waModal = null;
-    let waEditingGroupId = null;
+function bdHour(){
+  const parts=new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',hour12:false}).formatToParts(new Date());
+  const hp=parts.find(p=>p.type==='hour');
+  return hp?parseInt(hp.value,10)%24:new Date().getHours();
+}
+function bdGreeting(){
+  const h=bdHour();
+  if(h>=5 && h<12) return 'Good Morning';
+  if(h>=12 && h<15) return 'Good Noon';
+  if(h>=15 && h<18) return 'Good Afternoon';
+  if(h>=18 && h<21) return 'Good Evening';
+  return 'Good Night';
+}
+function bdLiveClockStr(){
+  const now=new Date();
+  const timeStr=now.toLocaleTimeString('en-US',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
+  const dateStr=now.toLocaleDateString('en-GB',{timeZone:TZ,day:'2-digit',month:'short',year:'numeric'});
+  return {timeStr, dateStr};
+}
 
-    function categoryNameForUpdate(u) {
-      if (!u || !u.resp) return 'General Work';
-      const r = D.resp.find(x => x.id === u.resp);
-      return r ? r.name : 'General Work';
-    }
+function formatDescHTML(raw){
+  const text=String(raw||'').trim();
+  if(!text)return '';
+  const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  if(lines.length<=1){
+    return `<div class="desc-box">${esc(text)}</div>`;
+  }
+  const isBullet=lines.every(l=>/^([-*•▪►✓✔]|\d+[.)]|[a-zA-Z][.)])\s*/.test(l));
+  if(isBullet){
+    return `<ul class="desc-list">${lines.map(l=>`<li>${esc(l.replace(/^([-*•▪►✓✔]|\d+[.)]|[a-zA-Z][.)])\s*/,''))}</li>`).join('')}</ul>`;
+  }
+  return `<div class="desc-box">${lines.map(l=>esc(l)).join('<br>')}</div>`;
+}
 
-    function formatSingleWorkWa(u, templateMode) {
-      const tpl = templateMode || D.waTemplate || 'structured';
-      const uName = currentUser?.name || nameFromEmail(currentUser?.email);
-      const cat = categoryNameForUpdate(u);
-      const dm = dur(u);
-      const dayM = dayMin(u.date || today());
-      const st = status(dayM);
-      const lines = String(u.desc || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const bullets = lines.length
-        ? lines.map(l => /^[-*•▪►✓✔]/.test(l) ? l : `- ${l}`).join('\n')
-        : '- Completed assigned task';
+// =========================================================================
+// AUTO-NOTIFICATION, TOAST & WHATSAPP ENGINE
+// =========================================================================
+let toastQueue=[];
+let notifOpen=false;
+let lastAutoHourKey='';
+let waModal=null;
+let waEditingGroupId=null;
 
-      if (tpl === 'compact') {
-        return [
-          `✅ *${u.title}* [${u.status}]`,
-          `📁 ${cat} | 📅 ${u.date || today()}${dm ? ` | ⏱ ${hrs(dm)}` : ''}`,
-          bullets,
-          u.notes ? `📝 ${u.notes}` : ''
-        ].filter(Boolean).join('\n');
-      }
+function showToast(cls, title, msg){
+  const id='t_'+uid();
+  toastQueue.push({id, cls, title, msg});
+  if(toastQueue.length>4)toastQueue.shift();
+  renderToasts();
+  setTimeout(()=>{
+    toastQueue=toastQueue.filter(x=>x.id!==id);
+    renderToasts();
+  }, 6000);
+}
 
-      if (tpl === 'bangla') {
-        return [
-          `📌 *কাজের আপডেট (${u.date || today()})*`,
-          `👤 *সদস্য:* ${uName}`,
-          `📂 *ক্যাটাগরি:* ${cat}`,
-          `📝 *কাজ:* ${u.title}`,
-          `📊 *স্ট্যাটাস:* ${u.status} (${u.priority})`,
-          `⏱ *কাজের সময়:* ${dm ? hrs(dm) : 'উল্লেখ নেই'} | আজকের মোট: ${hrs(dayM)} (${st.label})`,
-          `🔹 *বিস্তারিত পয়েন্টসমূহ:*`,
-          bullets,
-          u.notes ? `💡 *নোট:* ${u.notes}` : ''
-        ].filter(Boolean).join('\n');
-      }
-
-      return [
-        `📌 *Work Update — ${u.date || today()}*`,
-        `👤 *By:* ${uName}`,
-        `📂 *Category:* ${cat}`,
-        `🛠 *Task:* ${u.title}`,
-        `🔖 *Status:* ${u.status} · *Priority:* ${u.priority}`,
-        `⏱ *Duration:* ${dm ? hrs(dm) : 'Not specified'} (Day Total: ${hrs(dayM)} · ${st.label})`,
-        `📋 *Points:*`,
-        bullets,
-        u.notes ? `🗒 *Notes:* ${u.notes}` : '',
-        `— *Updatedeo*`
-      ].filter(Boolean).join('\n');
-    }
-
-    function formatBulkWorkWa(labelTitle, items, targetDate) {
-      const d = targetDate || today();
-      const uName = currentUser?.name || nameFromEmail(currentUser?.email);
-      const m = dayMin(d);
-      const st = status(m);
-      let out = `📢 *${labelTitle} (${d})*\n👤 *Member:* ${uName}\n⏱ *Total Hours:* ${hrs(m)} (${st.label})\n\n`;
-      items.forEach((u, idx) => {
-        const dm = dur(u);
-        out += `*${idx + 1}. ${u.title}* [${u.status}]${dm ? ` — _${hrs(dm)}_` : ''}\n`;
-        if (u.desc) {
-          u.desc.split(/\r?\n/).map(x => x.trim()).filter(Boolean).forEach(line => {
-            out += `   ${/^[-*•▪►✓✔]/.test(line) ? line : '• ' + line}\n`;
-          });
-        }
-      });
-      out += `\n— *Sent via Updatedeo*`;
-      return out.trim();
-    }
-
-    function buildWhatsAppUrl(text, targetPhoneOrLink) {
-      const raw = String(targetPhoneOrLink || '').trim();
-      if (/^https?:\/\//i.test(raw)) return raw;
-      const digits = raw.replace(/[^0-9]/g, '');
-      const enc = encodeURIComponent(text);
-      if (digits.length >= 7) {
-        return `https://wa.me/${digits}?text=${enc}`;
-      }
-      return `https://api.whatsapp.com/send?text=${enc}`;
-    }
-
-    function openWhatsAppDirect(text, targetPhoneOrLink, metaLabel) {
-      copyTextFallback(text);
-      const url = buildWhatsAppUrl(text, targetPhoneOrLink);
-      try {
-        window.open(url, '_blank', 'noopener,noreferrer');
-      } catch (e) {}
-      const { timeStr } = bdLiveClockStr();
-      D.waLog = [{
-        id: 'wal_' + uid(),
-        groupName: metaLabel || 'WhatsApp Direct',
-        title: text.split('\n')[0].replace(/[*]/g, '').slice(0, 60),
-        time: timeStr,
-        date: today(),
-        status: 'Dispatched & Copied'
-      }, ...D.waLog].slice(0, 50);
-      save();
-      showToast('green', 'WhatsApp Ready & Copied!', `Opened WhatsApp for "${metaLabel || 'your update'}" and copied message to clipboard.`);
-    }
-
-    function selectedAutoGroups() {
-      return (D.waGroups || []).filter(g => g.selected && g.autoSend);
-    }
-
-    function selectedAnyGroups() {
-      return (D.waGroups || []).filter(g => g.selected);
-    }
-
-    function runAutoSendForUpdate(u, forceAutoToggle) {
-      const autoEnabled = typeof forceAutoToggle === 'boolean' ? forceAutoToggle : D.waAutoSend;
-      if (!autoEnabled) return;
-      const targets = selectedAutoGroups();
-      if (!targets.length) return;
-
-      const msg = formatSingleWorkWa(u);
-      const { timeStr } = bdLiveClockStr();
-      const dispatchedNames = [];
-
-      targets.forEach(g => {
-        dispatchedNames.push(g.name);
-        D.waLog = [{
-          id: 'wal_' + uid(),
-          groupName: g.name,
-          title: u.title,
-          time: timeStr,
-          date: u.date || today(),
-          status: 'Auto-Queued'
-        }, ...D.waLog].slice(0, 50);
-      });
-      save();
-
-      waModal = {
-        mode: 'auto',
-        title: `Auto-Send to ${targets.length} Selected WhatsApp Group(s)`,
-        updateTitle: u.title,
-        text: msg,
-        targets: targets.map(g => ({ id: g.id, name: g.name, target: g.target || '' }))
-      };
-      pushAutoNotif('green', 'Auto-Send Triggered for WhatsApp', `"${u.title}" queued for: ${dispatchedNames.join(', ')}.`);
-    }
-
-    let currentTab = 'dashboard';
-    let showForm = false;
-    let editing = null;
-    let fl = { d: today() };
-    let flash = '';
-
-    function generateStandupText(d) {
-      const list = D.upd.filter(u => u.date === d);
-      if (!list.length) return `Daily Work Report (${d})\nNo updates recorded yet.`;
-      return formatBulkWorkWa('Daily Work Report', list, d);
-    }
-
-    function renderPreviewBox(targetId, dt, st, en, desc, title, respId) {
-      const box = $(targetId);
-      if (!box) return;
-      const mins = dur({ date: dt, start: st, end: en, desc });
-      const lines = String(desc || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
-      box.innerHTML = `Detected Duration: <b>${mins ? hrs(mins) : '0m'}</b> · Points: <b>${lines.length}</b>`;
-    }
-
-    function updForm() {
-      const u = editing ? (D.upd.find(x => x.id === editing) || { date: today(), status: 'Completed', priority: 'Medium' }) : { date: today(), status: 'Completed', priority: 'Medium' };
-      return `<div class="card" style="margin-bottom:16px;border-color:var(--maroon)">
-        <div class="ch"><h3>${editing ? 'Edit' : 'Add'} Work Update</h3><button class="icon-act" id="f_x" title="Close">${I('x', 14)}</button></div>
-        <div class="form">
-          <input class="w" id="f_t" placeholder="Work title" value="${esc(u.title || '')}">
-          <textarea class="w" id="f_d" rows="4" placeholder="Write work points line-by-line (saved inside its Category Box below):&#10;- Task point 1 (2 hours)&#10;- Task point 2 (1.45 hours)">${esc(u.desc || '')}</textarea>
-          <select id="f_r"><option value="">Category / Responsibility (General Work)</option>${active().map(r => `<option value="${r.id}" ${u.resp === r.id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select>
-          <input type="date" id="f_dt" value="${u.date || today()}">
-          <div><div class="lbl">Start time (optional)</div><input type="time" id="f_s" value="${u.start || ''}"></div>
-          <div><div class="lbl">End time (optional)</div><input type="time" id="f_e" value="${u.end || ''}"></div>
-          <div class="pv" id="pv"></div>
-          <select id="f_st">${ST.map(x => `<option ${u.status === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
-          <select id="f_p">${['Low', 'Medium', 'High'].map(x => `<option ${u.priority === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
-          <input class="w" id="f_n" placeholder="Notes (optional)" value="${esc(u.notes || '')}">
-          <div class="w" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--bg);padding:8px 12px;border-radius:12px;border:1px solid var(--bd)">
-            <label class="wa-toggle ${D.waAutoSend ? 'on' : ''}">
-              <input type="checkbox" id="f_wa_auto" ${D.waAutoSend ? 'checked' : ''}>
-              ${I('wa', 15)} <span>Auto-Send to Selected WhatsApp Groups (${selectedAutoGroups().length} active)</span>
-            </label>
-            <button type="button" class="btn ghost sm" id="f_manage_wa">${I('users', 13)} Configure Groups</button>
-          </div>
-          <div class="w" style="display:flex;gap:8px">
-            <button class="btn" id="f_save">${I('check', 15)} Save Update</button>
-            <button class="btn ghost" id="f_x2">Cancel</button>
-          </div>
+function renderToasts(){
+  const host=$('toasts');
+  if(!host)return;
+  host.innerHTML=toastQueue.map(t=>`
+    <div class="toast ${t.cls}">
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px">
+          <span class="badge ${t.cls}">${t.cls==='red'?'Short Hour Alert':t.cls==='green'?'Hour Fill Up':t.cls==='sky'?'Overtime':t.cls==='orange'?'Update Alert':'Notice'}</span>
         </div>
-      </div>`;
-    }
+        <b style="font-size:13px;color:var(--tx);display:block">${esc(t.title)}</b>
+        <div class="lbl" style="margin-top:2px;color:var(--tx2)">${esc(t.msg)}</div>
+      </div>
+      <button type="button" class="icon-act" style="width:26px;height:26px" onclick="dismissToast('${t.id}')" title="Close">${I('x',13)}</button>
+    </div>
+  `).join('');
+}
+window.dismissToast=id=>{toastQueue=toastQueue.filter(x=>x.id!==id);renderToasts()};
 
-    function renderWaModalHTML() {
-      if (!waModal) return '';
-      if (waModal.mode === 'hub') {
-        const editGrp = waEditingGroupId ? D.waGroups.find(x => x.id === waEditingGroupId) : null;
-        return `
-        <div class="modal-bg" id="wa_modal_bg">
-          <div class="modal-box wide" id="wa_modal_box">
-            <div class="ch">
-              <h3 style="display:flex;align-items:center;gap:8px;color:var(--green)">${I('wa', 18)} WhatsApp Groups, Auto-Send & Message Template</h3>
-              <button type="button" class="icon-act" id="wa_close">${I('x', 14)}</button>
-            </div>
+function pushAutoNotif(cls, title, msg){
+  const {timeStr}=bdLiveClockStr();
+  const entry={id:'n_'+uid(), cls, title, msg, time:timeStr, date:today(), read:false};
+  D.notifs=[entry, ...D.notifs].slice(0,40);
+  save();
+  showToast(cls, title, msg);
+}
 
-            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--bg);padding:10px 12px;border-radius:12px;border:1px solid var(--bd);margin-bottom:14px">
-              <label class="wa-toggle ${D.waAutoSend ? 'on' : ''}">
-                <input type="checkbox" id="hub_global_auto" ${D.waAutoSend ? 'checked' : ''}>
-                <span>Auto-Send on Work Update</span>
-              </label>
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-                <span class="lbl">Format:</span>
-                <select id="hub_tpl" style="width:auto;padding:5px 10px;font-size:12px">
-                  <option value="structured" ${D.waTemplate === 'structured' ? 'selected' : ''}>Structured English</option>
-                  <option value="compact" ${D.waTemplate === 'compact' ? 'selected' : ''}>Compact Bullet</option>
-                  <option value="bangla" ${D.waTemplate === 'bangla' ? 'selected' : ''}>Bangla Standup</option>
-                </select>
-              </div>
-            </div>
+function triggerWorkHourNotification(actionLabel, workTitle, addedMin, targetDate){
+  const d=targetDate||today();
+  const totalM=dayMin(d);
+  const st=status(totalM);
+  const addedStr=addedMin>0?` (${hrs(addedMin)} detected)`:'';
 
-            <div class="card" style="padding:13px;margin-bottom:14px;background:var(--card-soft)">
-              <b style="font-size:13px;display:block;margin-bottom:8px">${editGrp ? 'Edit WhatsApp Group' : 'Add New WhatsApp Group / Target'}</b>
-              <div class="form" style="grid-template-columns:1.2fr 1fr 1fr auto">
-                <input id="wag_name" placeholder="Group Name (e.g. DIU Support Team)" value="${esc(editGrp?.name || '')}">
-                <input id="wag_target" placeholder="Phone (88017...) or Invite/WA URL" value="${esc(editGrp?.target || '')}">
-                <input id="wag_note" placeholder="Purpose / Note" value="${esc(editGrp?.note || '')}">
-                <button type="button" class="btn sm" id="wag_save">${editGrp ? 'Update' : 'Add Group'}</button>
-              </div>
-            </div>
+  if(st.ot){
+    pushAutoNotif('sky',`${actionLabel}: Overtime Reached!`,`"${workTitle}"${addedStr}. Total on ${d}: ${hrs(totalM)} (+${hrs(st.overMin)} overtime).`);
+  }else if(st.fill){
+    pushAutoNotif('green',`${actionLabel}: Hour Fill Up Complete!`,`"${workTitle}"${addedStr}. Total on ${d}: ${hrs(totalM)} — 3.45h target achieved!`);
+  }else{
+    pushAutoNotif('red',`${actionLabel}: Short Hour Alert (${hrs(totalM)})`,`"${workTitle}"${addedStr}. Still ${hrs(st.shortMin)} short of 3.45 Hours target on ${d}.`);
+  }
+}
 
-            <div style="margin-bottom:14px">
-              <b style="font-size:13px;display:block;margin-bottom:6px">Configured WhatsApp Groups (${D.waGroups.length}) — Check groups to include & auto-send:</b>
-              ${D.waGroups.length ? D.waGroups.map(g => `
-                <div class="row">
-                  <div style="display:flex;align-items:flex-start;gap:10px;flex:1;min-width:0">
-                    <input type="checkbox" data-wagsel="${g.id}" ${g.selected ? 'checked' : ''} style="width:16px;height:16px;margin-top:3px;accent-color:#16A34A">
-                    <div style="min-width:0">
-                      <b>${esc(g.name)}</b>
-                      ${g.selected ? '<span class="badge green">Selected</span>' : '<span class="badge gray">Unselected</span>'}
-                      ${g.autoSend ? '<span class="badge sky">Auto-Send ON</span>' : '<span class="badge gray">Auto-Send OFF</span>'}
-                      <div class="lbl">${esc(g.note || 'Work updates')}${g.target ? ' · Target: ' + esc(g.target) : ' · Share Sheet'}</div>
-                    </div>
-                  </div>
-                  <div style="display:flex;gap:5px;white-space:nowrap">
-                    <button type="button" class="btn sm ghost" data-wagauto="${g.id}">${g.autoSend ? 'Disable Auto' : 'Enable Auto'}</button>
-                    <button type="button" class="icon-act" data-wagedit="${g.id}" title="Edit">${I('edit', 13)}</button>
-                    <button type="button" class="icon-act del" data-wagdel="${g.id}" title="Delete">${I('trash', 13)}</button>
-                  </div>
-                </div>
-              `).join('') : '<div class="empty">No WhatsApp groups added yet.</div>'}
-            </div>
+function copyTextFallback(text){
+  const ta=document.createElement('textarea');
+  ta.value=text;
+  ta.style.position='fixed';
+  ta.style.opacity='0';
+  document.body.appendChild(ta);
+  ta.select();
+  try{document.execCommand('copy')}catch(e){}
+  document.body.removeChild(ta);
+}
 
-            <div>
-              <b style="font-size:13px;display:block;margin-bottom:6px">Recent WhatsApp Dispatch History (${D.waLog.length})</b>
-              <div style="max-height:140px;overflow-y:auto;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:6px 10px">
-                ${D.waLog.length ? D.waLog.slice(0, 8).map(l => `
-                  <div class="row" style="padding:6px 0;font-size:12px">
-                    <div><b>${esc(l.groupName)}</b> — ${esc(l.title)}</div>
-                    <span class="lbl">${l.date} ${l.time} · <b style="color:var(--green)">${esc(l.status)}</b></span>
-                  </div>
-                `).join('') : '<div class="lbl" style="padding:8px 0">No WhatsApp dispatches logged yet.</div>'}
-              </div>
-            </div>
-          </div>
-        </div>`;
-      }
+function categoryNameForUpdate(u){
+  if(!u||!u.resp)return 'General Work';
+  const r=D.resp.find(x=>x.id===u.resp);
+  return r?r.name:'General Work';
+}
 
-      return `
-      <div class="modal-bg" id="wa_modal_bg">
-        <div class="modal-box" id="wa_modal_box">
-          <div class="ch">
-            <h3 style="display:flex;align-items:center;gap:8px;color:var(--green)">${I('wa', 18)} ${esc(waModal.title)}</h3>
-            <button type="button" class="icon-act" id="wa_close">${I('x', 14)}</button>
-          </div>
+function formatSingleWorkWa(u, templateMode){
+  const tpl=templateMode||D.waTemplate||'structured';
+  const uName=currentUser?.name||nameFromEmail(currentUser?.email);
+  const cat=categoryNameForUpdate(u);
+  const dm=dur(u);
+  const dayM=dayMin(u.date||today());
+  const st=status(dayM);
+  const lines=String(u.desc||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const bullets=lines.length?lines.map(l=>/^[-*•▪►✓✔]/.test(l)?l:`- ${l}`).join('\n'):'- Completed assigned task';
 
-          ${waModal.targets && waModal.targets.length ? `
-          <div style="margin-bottom:10px">
-            <div class="lbl" style="margin-bottom:6px;font-weight:700">Click a selected WhatsApp group to open & send:</div>
-            <div style="display:flex;gap:7px;flex-wrap:wrap">
-              ${waModal.targets.map((tg, idx) => `
-                <button type="button" class="wa-pill" data-waglaunch="${idx}">
-                  ${I('send', 13)} <span>${esc(tg.name)}</span>
-                </button>
-              `).join('')}
-            </div>
-          </div>` : ''}
+  if(tpl==='compact'){
+    return [`✅ *${u.title}* [${u.status}]`,`📁 ${cat} | 📅 ${u.date||today()}${dm?` | ⏱ ${hrs(dm)}`:''}`,bullets,u.notes?`📝 ${u.notes}`:''].filter(Boolean).join('\n');
+  }
+  if(tpl==='bangla'){
+    return [`📌 *কাজের আপডেট (${u.date||today()})*`,`👤 *সদস্য:* ${uName}`,`📂 *ক্যাটাগরি:* ${cat}`,`📝 *কাজ:* ${u.title}`,`📊 *স্ট্যাটাস:* ${u.status} (${u.priority})`,`⏱ *কাজের সময়:* ${dm?hrs(dm):'উল্লেখ নেই'} | আজকের মোট: ${hrs(dayM)} (${st.label})`,`🔹 *বিস্তারিত পয়েন্টসমূহ:*`,bullets,u.notes?`💡 *নোট:* ${u.notes}`:''].filter(Boolean).join('\n');
+  }
+  return [`📌 *Work Update — ${u.date||today()}*`,`👤 *By:* ${uName}`,`📂 *Category:* ${cat}`,`🛠 *Task:* ${u.title}`,`🔖 *Status:* ${u.status} · *Priority:* ${u.priority}`,`⏱ *Duration:* ${dm?hrs(dm):'Not specified'} (Day Total: ${hrs(dayM)} · ${st.label})`,`📋 *Points:*`,bullets,u.notes?`🗒 *Notes:* ${u.notes}`:'','— *Updatedeo*'].filter(Boolean).join('\n');
+}
 
-          <div class="lbl" style="font-weight:700;margin-bottom:4px">Formatted WhatsApp Message (editable before sending):</div>
-          <textarea id="wa_msg_editor" rows="9" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px">${esc(waModal.text)}</textarea>
-
-          <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px">
-            <button type="button" class="btn ghost" id="wa_copy_only">${I('copy', 14)} Copy Text</button>
-            <button type="button" class="btn" style="background:#16A34A" id="wa_send_now">${I('wa', 15)} Open WhatsApp & Send</button>
-          </div>
-        </div>
-      </div>`;
-    }
-
-    function renderUpdatesPage() {
-      const l = fl.d ? D.upd.filter(u => u.date === fl.d) : D.upd.slice();
-      const groups = new Map();
-      l.forEach(u => {
-        const cat = categoryNameForUpdate(u);
-        if (!groups.has(cat)) groups.set(cat, []);
-        groups.get(cat).push(u);
+function formatBulkWorkWa(labelTitle, items, targetDate){
+  const d=targetDate||today();
+  const uName=currentUser?.name||nameFromEmail(currentUser?.email);
+  const m=dayMin(d);
+  const st=status(m);
+  let out=`📢 *${labelTitle} (${d})*\n👤 *Member:* ${uName}\n⏱ *Total Hours:* ${hrs(m)} (${st.label})\n\n`;
+  items.forEach((u,idx)=>{
+    const dm=dur(u);
+    out+=`*${idx+1}. ${u.title}* [${u.status}]${dm?` — _${hrs(dm)}_`:''}\n`;
+    if(u.desc){
+      u.desc.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).forEach(line=>{
+        out+=`   ${/^[-*•▪►✓✔]/.test(line)?line:'• '+line}\n`;
       });
-
-      return `<div class="ch">
-        <h2>Daily Updates</h2>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <input type="date" id="u_date_filter" value="${fl.d || ''}" style="width:auto">
-          <button class="wa-pill" id="u_wa_bulk" title="Send filtered/today updates to selected WhatsApp groups">${I('wa', 15)} Send to Selected Groups</button>
-          <button class="btn ghost" id="u_rep">${I('copy', 15)} Copy Report</button>
-          <button class="btn" id="u_add">${I('plus', 16)} Add Work Update</button>
-        </div>
-      </div>`
-        + (flash ? `<div class="card" style="margin-bottom:16px;background:var(--maroon-soft);border-color:var(--maroon)">${flash}</div>` : '')
-        + (showForm ? updForm() : '')
-        + `<div class="card">
-          <div class="ch" style="margin-bottom:10px">
-            <h3>Category-Wise Fixed Work Boxes (${groups.size} Categories · ${l.length} Updates)</h3>
-            <span class="lbl">Click ${I('wa', 12)} on any card to send directly to WhatsApp</span>
-          </div>
-          ${groups.size ? `<div class="grid-cats">${Array.from(groups.entries()).map(([catName, items]) => `
-            <div class="cat-box">
-              <div class="cat-box-hd">
-                <b title="${esc(catName)}">${I('folder', 15)} ${esc(catName)}</b>
-                <div style="display:flex;align-items:center;gap:5px">
-                  <button type="button" class="icon-act wa" data-wacat="${esc(catName)}" title="Send ${esc(catName)} updates to WhatsApp">${I('send', 12)}</button>
-                  <span class="badge maroon">${items.length} ${items.length === 1 ? 'item' : 'items'}</span>
-                </div>
-              </div>
-              <div class="cat-box-body">
-                ${items.map(u => {
-                  const dm = dur(u);
-                  return `
-                  <div class="cat-item">
-                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">
-                      <b style="font-size:13.5px;color:var(--tx)">${esc(u.title)}</b>
-                      <div style="display:flex;gap:4px;white-space:nowrap">
-                        <button type="button" class="icon-act wa" data-wa="${u.id}" title="Send Update to WhatsApp">${I('wa', 13)}</button>
-                        <button type="button" class="icon-act" data-e="${u.id}" title="Edit">${I('edit', 13)}</button>
-                        <button type="button" class="icon-act del" data-x="${u.id}" title="Delete">${I('trash', 13)}</button>
-                      </div>
-                    </div>
-                    <div class="lbl" style="margin-top:4px">${esc(u.status)} · ${esc(u.priority)}${dm ? ` · <b>${hrs(dm)}</b>` : ''}</div>
-                    ${u.desc ? `<div class="lbl" style="margin-top:6px;white-space:pre-line">${esc(u.desc)}</div>` : ''}
-                  </div>`;
-                }).join('')}
-              </div>
-            </div>
-          `).join('')}</div>` : '<div class="empty">No work updates found for this filter. Click "Add Work Update" to create one.</div>'}
-        </div>`;
     }
+  });
+  out+=`\n— *Sent via Updatedeo*`;
+  return out.trim();
+}
 
-    function renderDashboard() {
-      const { timeStr, dateStr } = bdLiveClockStr();
-      const todayM = dayMin(today());
-      const st = status(todayM);
+function buildWhatsAppUrl(text, targetPhoneOrLink){
+  const raw=String(targetPhoneOrLink||'').trim();
+  if(/^https?:\/\//i.test(raw))return raw;
+  const digits=raw.replace(/[^0-9]/g,'');
+  const enc=encodeURIComponent(text);
+  if(digits.length>=7)return `https://wa.me/${digits}?text=${enc}`;
+  return `https://api.whatsapp.com/send?text=${enc}`;
+}
 
-      return `
-      <div class="card" style="margin-bottom:16px">
+function openWhatsAppDirect(text, targetPhoneOrLink, metaLabel){
+  copyTextFallback(text);
+  const url=buildWhatsAppUrl(text, targetPhoneOrLink);
+  try{window.open(url,'_blank','noopener,noreferrer')}catch(e){}
+  const {timeStr}=bdLiveClockStr();
+  D.waLog=[{
+    id:'wal_'+uid(),
+    groupName:metaLabel||'WhatsApp Direct',
+    title:text.split('\n')[0].replace(/[*]/g,'').slice(0,60),
+    time:timeStr,
+    date:today(),
+    status:'Dispatched & Copied'
+  },...D.waLog].slice(0,50);
+  save();
+  showToast('green','WhatsApp Ready & Copied!',`Opened WhatsApp for "${metaLabel||'your update'}" and copied message to clipboard.`);
+}
+
+function selectedAutoGroups(){return (D.waGroups||[]).filter(g=>g.selected&&g.autoSend)}
+function selectedAnyGroups(){return (D.waGroups||[]).filter(g=>g.selected)}
+
+function runAutoSendForUpdate(u, forceAutoToggle){
+  const autoEnabled=typeof forceAutoToggle==='boolean'?forceAutoToggle:D.waAutoSend;
+  if(!autoEnabled)return;
+  const targets=selectedAutoGroups();
+  if(!targets.length)return;
+  const msg=formatSingleWorkWa(u);
+  const {timeStr}=bdLiveClockStr();
+  const dispatchedNames=[];
+  targets.forEach(g=>{
+    dispatchedNames.push(g.name);
+    D.waLog=[{id:'wal_'+uid(),groupName:g.name,title:u.title,time:timeStr,date:u.date||today(),status:'Auto-Queued'},...D.waLog].slice(0,50);
+  });
+  save();
+  waModal={
+    mode:'auto',
+    title:`Auto-Send to ${targets.length} Selected WhatsApp Group(s)`,
+    updateTitle:u.title,
+    text:msg,
+    targets:targets.map(g=>({id:g.id,name:g.name,target:g.target||''}))
+  };
+  pushAutoNotif('green','Auto-Send Triggered for WhatsApp',`"${u.title}" queued for: ${dispatchedNames.join(', ')}.`);
+}
+
+function renderWaModalHTML(){
+  if(!waModal)return '';
+  if(waModal.mode==='hub'){
+    const editGrp=waEditingGroupId?D.waGroups.find(x=>x.id===waEditingGroupId):null;
+    return `
+    <div class="modal-bg" id="wa_modal_bg">
+      <div class="modal-box wide" id="wa_modal_box">
         <div class="ch">
+          <h3 style="display:flex;align-items:center;gap:8px;color:var(--green)">${I('wa',18)} WhatsApp Groups, Auto-Send & Message Template</h3>
+          <button type="button" class="icon-act" id="wa_close">${I('x',14)}</button>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--bg);padding:10px 12px;border-radius:12px;border:1px solid var(--bd);margin-bottom:14px">
+          <label class="wa-toggle ${D.waAutoSend?'on':''}">
+            <input type="checkbox" id="hub_global_auto" ${D.waAutoSend?'checked':''}>
+            <span>Auto-Send on Work Update</span>
+          </label>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <span class="lbl">Format:</span>
+            <select id="hub_tpl" style="width:auto;padding:5px 10px;font-size:12px">
+              <option value="structured" ${D.waTemplate==='structured'?'selected':''}>Structured English</option>
+              <option value="compact" ${D.waTemplate==='compact'?'selected':''}>Compact Bullet</option>
+              <option value="bangla" ${D.waTemplate==='bangla'?'selected':''}>Bangla Standup</option>
+            </select>
+          </div>
+        </div>
+        <div class="card" style="padding:13px;margin-bottom:14px;background:var(--card-soft)">
+          <b style="font-size:13px;display:block;margin-bottom:8px">${editGrp?'Edit WhatsApp Group':'Add New WhatsApp Group / Target'}</b>
+          <div class="form" style="grid-template-columns:1.2fr 1fr 1fr auto">
+            <input id="wag_name" placeholder="Group Name (e.g. DIU Support Team)" value="${esc(editGrp?.name||'')}">
+            <input id="wag_target" placeholder="Phone (88017...) or Invite/WA URL" value="${esc(editGrp?.target||'')}">
+            <input id="wag_note" placeholder="Purpose / Note" value="${esc(editGrp?.note||'')}">
+            <button type="button" class="btn sm" id="wag_save">${editGrp?'Update':'Add Group'}</button>
+          </div>
+        </div>
+        <div style="margin-bottom:14px">
+          <b style="font-size:13px;display:block;margin-bottom:6px">Configured WhatsApp Groups (${D.waGroups.length})</b>
+          ${D.waGroups.length?D.waGroups.map(g=>`
+            <div class="row">
+              <div style="display:flex;align-items:flex-start;gap:10px;flex:1;min-width:0">
+                <input type="checkbox" data-wagsel="${g.id}" ${g.selected?'checked':''} style="width:16px;height:16px;margin-top:3px;accent-color:#16A34A">
+                <div style="min-width:0">
+                  <b>${esc(g.name)}</b>
+                  ${g.selected?'<span class="badge green">Selected</span>':'<span class="badge gray">Unselected</span>'}
+                  ${g.autoSend?'<span class="badge sky">Auto-Send ON</span>':'<span class="badge gray">Auto-Send OFF</span>'}
+                  <div class="lbl">${esc(g.note||'Work updates')}${g.target?' · Target: '+esc(g.target):' · Share Sheet'}</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:5px;white-space:nowrap">
+                <button type="button" class="btn sm ghost" data-wagauto="${g.id}">${g.autoSend?'Disable Auto':'Enable Auto'}</button>
+                <button type="button" class="icon-act" data-wagedit="${g.id}" title="Edit">${I('edit',13)}</button>
+                <button type="button" class="icon-act del" data-wagdel="${g.id}" title="Delete">${I('trash',13)}</button>
+              </div>
+            </div>
+          `).join(''):'<div class="empty">No WhatsApp groups added yet.</div>'}
+        </div>
+        <div>
+          <b style="font-size:13px;display:block;margin-bottom:6px">Recent WhatsApp Dispatch History (${D.waLog.length})</b>
+          <div style="max-height:140px;overflow-y:auto;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:6px 10px">
+            ${D.waLog.length?D.waLog.slice(0,8).map(l=>`
+              <div class="row" style="padding:6px 0;font-size:12px">
+                <div><b>${esc(l.groupName)}</b> — ${esc(l.title)}</div>
+                <span class="lbl">${l.date} ${l.time} · <b style="color:var(--green)">${esc(l.status)}</b></span>
+              </div>
+            `).join(''):'<div class="lbl" style="padding:8px 0">No WhatsApp dispatches logged yet.</div>'}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  return `
+  <div class="modal-bg" id="wa_modal_bg">
+    <div class="modal-box" id="wa_modal_box">
+      <div class="ch">
+        <h3 style="display:flex;align-items:center;gap:8px;color:var(--green)">${I('wa',18)} ${esc(waModal.title)}</h3>
+        <button type="button" class="icon-act" id="wa_close">${I('x',14)}</button>
+      </div>
+      ${waModal.targets&&waModal.targets.length?`
+      <div style="margin-bottom:10px">
+        <div class="lbl" style="margin-bottom:6px;font-weight:700">Click a selected WhatsApp group to open & send:</div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          ${waModal.targets.map((tg,idx)=>`
+            <button type="button" class="wa-pill" data-waglaunch="${idx}">
+              ${I('send',13)} <span>${esc(tg.name)}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>`:''}
+      <div class="lbl" style="font-weight:700;margin-bottom:4px">Formatted WhatsApp Message (editable before sending):</div>
+      <textarea id="wa_msg_editor" rows="9" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px">${esc(waModal.text)}</textarea>
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px">
+        <button type="button" class="btn ghost" id="wa_copy_only">${I('copy',14)} Copy Text</button>
+        <button type="button" class="btn" style="background:#16A34A" id="wa_send_now">${I('wa',15)} Open WhatsApp & Send</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function dynamicNotifList(){
+  const m=dayMin(today()),s=status(m),n=[],dn=doneToday();
+  if(!s.fill){
+    n.push({id:'sys_short_'+today(),cls:'red',title:'Short Hour Alert (Below 3.45 Hours)',msg:`Today's logged time is ${hrs(m)}. You need ${hrs(s.shortMin)} more to fill up.`,sys:true});
+  }else if(s.ot){
+    n.push({id:'sys_ot_'+today(),cls:'sky',title:'Overtime Active (> 8.00 Hours)',msg:`Total today: ${hrs(m)} (+${hrs(s.overMin)} overtime).`,sys:true});
+  }else{
+    n.push({id:'sys_fill_'+today(),cls:'green',title:'Hour Fill Up Achieved',msg:`Great job! You reached ${hrs(m)} today (3.45h target filled).`,sys:true});
+  }
+
+  if(!D.upd.some(u=>u.date===today())){
+    n.push({id:'sys_missing_'+today(),cls:'orange',title:'No Work Update Logged Today',msg:'Add a work update with hours in description to track your progress.',sys:true});
+  }
+  active().filter(r=>r.man&&r.pri==='High'&&!dn.has(r.id)).forEach(r=>{
+    n.push({id:'sys_resp_'+r.id+'_'+today(),cls:'orange',title:'High-Priority Responsibility Pending',msg:r.name,sys:true});
+  });
+  D.upd.filter(u=>u.date===today()&&['In Progress','Not Started','Partially Completed'].includes(u.status)).forEach(u=>{
+    n.push({id:'sys_unfin_'+u.id,cls:'orange',title:`Unfinished Work (${u.status})`,msg:u.title,sys:true});
+  });
+  const t3=new Date(Date.now()+3*864e5).toLocaleDateString('en-CA',{timeZone:TZ});
+  active().filter(r=>r.dl&&r.dl>=today()&&r.dl<=t3).forEach(r=>{
+    n.push({id:'sys_dl_'+r.id,cls:'orange',title:'Upcoming Deadline',msg:`${r.name} · Due ${r.dl}`,sys:true});
+  });
+  return n.filter(x=>!D.dismissed.includes(x.id));
+}
+
+function allNotifications(){
+  const sys=dynamicNotifList();
+  const logged=D.notifs.map(x=>({...x,sys:false}));
+  return [...logged, ...sys];
+}
+
+function unreadCount(){
+  const unreadLogged=D.notifs.filter(x=>!x.read).length;
+  const activeAlerts=dynamicNotifList().filter(x=>x.cls==='red'||x.cls==='orange').length;
+  return unreadLogged + activeAlerts;
+}
+
+let page='overview',editing=null,showForm=false,calM=new Date(today()+'T00:00:00'),selDay=today(),fl={q:'',s:'',p:'',d:''},flash='';
+const stBadge=m=>`<span class="badge ${status(m).cls}">${status(m).label}</span>`;
+const sc=s=>s==='Completed'?'green':s==='Blocked'?'red':s==='Not Started'?'gray':'orange';
+const ST=['Not Started','In Progress','Partially Completed','Completed','Blocked'];
+
+function renderAuth(){
+  const {timeStr,dateStr}=bdLiveClockStr();
+  $('root').innerHTML=`
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div class="auth-brand"><div class="mark">${I('zap',19)}</div><span>Update<b>deo</b></span></div>
+        <span class="badge maroon">BD Time: ${timeStr}</span>
+      </div>
+      <div class="lbl">Smart Work Update & Hour Tracking Workspace (${dateStr})</div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab ${authMode==='login'?'on':''}" id="tab_login">Log In</button>
+        <button type="button" class="auth-tab ${authMode==='register'?'on':''}" id="tab_reg">Create Account</button>
+      </div>
+
+      ${authErr?`<div style="background:var(--red-soft);color:var(--red);border:1px solid rgba(220,38,38,.25);padding:9px 12px;border-radius:12px;font-size:12.5px;font-weight:600;margin-bottom:12px">${esc(authErr)}</div>`:''}
+
+      <form id="auth_form">
+        <div class="auth-field">
+          <label>Email Address</label>
+          <input type="email" id="a_email" required placeholder="e.g. abdullaalnoman1122@gmail.com" value="${authMode==='login'?'abdullaalnoman1122@gmail.com':''}">
+        </div>
+        ${authMode==='register'?`
+        <div class="auth-field">
+          <label>Full Name (Leave blank to auto-detect from email)</label>
+          <input type="text" id="a_name" placeholder="e.g. Abdulla Al Noman">
+        </div>`:''}
+        <div class="auth-field">
+          <label>Password</label>
+          <input type="password" id="a_pass" required placeholder="Enter your password">
+        </div>
+        <button type="submit" class="btn" style="width:100%;margin-top:6px">
+          ${authMode==='login'?'Log In to Updatedeo':'Create Account & Enter'}
+        </button>
+      </form>
+
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bd);font-size:11.5px;color:var(--tx2)">
+        Default login ready: <b>abdullaalnoman1122@gmail.com</b> / Pass: <b>noman1234</b><br>
+        Or register with any email — your display name is automatically extracted from your email!
+      </div>
+    </div>
+  </div>`;
+
+  $('tab_login').onclick=()=>{authMode='login';authErr='';render()};
+  $('tab_reg').onclick=()=>{authMode='register';authErr='';render()};
+  $('auth_form').onsubmit=(e)=>{
+    e.preventDefault();
+    const email=$('a_email').value.trim().toLowerCase();
+    const pass=$('a_pass').value.trim();
+    if(!email || !pass){authErr='Please enter both email and password.';render();return}
+    const users=getUsers();
+
+    if(authMode==='login'){
+      const found=users[email];
+      if(!found){
+        authErr='Account not found for this email. Click "Create Account" to register.';
+        render();return;
+      }
+      if(found.pass!==pass){
+        authErr='Incorrect password. Please try again.';
+        render();return;
+      }
+      currentUser={email:found.email, name:found.name || nameFromEmail(found.email)};
+      setSession(currentUser);
+      loadUserData();
+      authErr='';
+      render();
+      const m=dayMin(today()), st=status(m);
+      showToast(st.cls, `Welcome back, ${currentUser.name}!`, `Current status: ${hrs(m)} (${st.label} — ${st.detail})`);
+    }else{
+      const customName=$('a_name')?$('a_name').value.trim():'';
+      const displayName=customName || nameFromEmail(email);
+      users[email]={email, pass, name:displayName};
+      saveUsers(users);
+      currentUser={email, name:displayName};
+      setSession(currentUser);
+      loadUserData();
+      authErr='';
+      render();
+      showToast('green', `Account Created, ${displayName}!`, 'Start logging your work updates to track your 3.45h daily goal.');
+    }
+  };
+}
+
+function shellHTML(){
+  const nl=unreadCount();
+  const allN=allNotifications();
+  const {timeStr, dateStr}=bdLiveClockStr();
+  const uName=currentUser?.name || nameFromEmail(currentUser?.email);
+  const initials=uName.split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase()||'U';
+
+  return`
+  <div class="wrap">
+    <div class="hd">
+      <div class="logo" id="logo_home"><div class="mark">${I('zap',19)}</div><span>Update<b>deo</b></span></div>
+      <div class="hr">
+        <div class="bd-clock" title="Bangladesh Standard Time (Asia/Dhaka)">
+          <span class="pulse"></span>
           <div>
-            <h2 style="margin:0">Welcome, ${esc(currentUser?.name || nameFromEmail(currentUser?.email))}</h2>
-            <div class="lbl">Today (${today()}): <b>${hrs(todayM)}</b> · ${st.label} (${st.detail})</div>
+            <b id="bd_live_time">${timeStr}</b>
+            <small id="bd_live_date">${dateStr} · BD</small>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn ghost sm" id="go_updates_tab">${I('list', 14)} All Updates (${D.upd.length})</button>
-            <button class="btn sm" id="dash_copy_rep">${I('copy', 14)} Copy Daily Report</button>
+        </div>
+
+        <button type="button" class="wa-pill" id="btn_wa_hub" title="Manage WhatsApp Groups & Auto-Send">
+          ${I('wa',15)}<span>WA Groups (${selectedAnyGroups().length})</span>
+        </button>
+
+        <button type="button" class="btn orange" id="qa">${I('plus',17)}<span>Add Work</span></button>
+
+        <div class="notif-wrap">
+          <button type="button" class="ib" id="bell" title="Notifications (${nl})">
+            ${I('bell',18)}
+            ${nl?`<i class="dot" id="bell_dot" style="font-style:normal">${nl}</i>`:''}
+          </button>
+          ${notifOpen?`
+          <div class="notif-pop" id="notif_pop">
+            <div class="notif-pop-hd">
+              <b>Notifications (${allN.length})</b>
+              <div style="display:flex;gap:6px">
+                <button type="button" class="btn ghost sm" id="n_mark_read" style="padding:3px 8px;font-size:11px">Mark read</button>
+                <button type="button" class="icon-act" id="n_close" style="width:26px;height:26px">${I('x',13)}</button>
+              </div>
+            </div>
+            <div class="notif-pop-body">
+              ${allN.length?allN.slice(0,8).map(x=>`
+                <div class="row" style="padding:9px 0">
+                  <div style="flex:1;min-width:0">
+                    <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+                      <span class="badge ${x.cls}">${x.cls==='red'?'Short Hour':x.cls==='green'?'Fill Up':x.cls==='sky'?'Overtime':'Alert'}</span>
+                      ${x.time?`<span class="lbl" style="font-size:10.5px">${x.time}</span>`:''}
+                    </div>
+                    <b style="font-size:12.5px;display:block;margin-top:3px">${esc(x.title)}</b>
+                    <div class="lbl" style="font-size:11.5px">${esc(x.msg)}</div>
+                  </div>
+                  <button type="button" class="icon-act del" style="width:26px;height:26px" data-ndel="${esc(x.id)}" data-nsys="${x.sys?'1':'0'}" title="Dismiss">${I('x',12)}</button>
+                </div>
+              `).join(''):`<div class="empty" style="padding:18px 0">No notifications right now!</div>`}
+            </div>
+            <div class="notif-pop-ft">
+              <button type="button" class="btn sm" id="n_open_all" style="width:100%">View All Notifications</button>
+            </div>
+          </div>`:''}
+        </div>
+
+        <div class="user-pill" title="${esc(currentUser?.email||'')}">
+          <div class="av">${esc(initials)}</div>
+          <div class="user-meta">
+            <b>${esc(uName)}</b>
+            <small>${esc(currentUser?.email||'')}</small>
           </div>
+        </div>
+
+        <button type="button" class="ib" id="btn_logout" title="Log Out">${I('logout',17)}</button>
+      </div>
+    </div>
+
+    <nav class="nav-dock" id="pill" aria-label="Primary Navigation">
+      ${NAV.map(([k,l,ic])=>`
+        <button type="button" class="nav-tile ${k===page?'on':''}" data-p="${k}" title="${l}">
+          ${k==='notif'&&nl?`<span class="nbadge">${nl}</span>`:''}
+          <div class="nico">${I(ic,18)}</div>
+          <span>${l}</span>
+        </button>
+      `).join('')}
+    </nav>
+
+    <div id="view"></div>
+    ${waModal?renderWaModalHTML():''}
+  </div>`;
+}
+
+function go(p){page=p;notifOpen=false;showForm=false;editing=null;flash='';render();window.scrollTo(0,0)}
+const ph=(t,a='')=>`<div class="ph"><h1>${t}</h1>${a}</div>`;
+
+function calHtml(c){
+  const y=calM.getFullYear(),mo=calM.getMonth(),first=new Date(y,mo,1).getDay(),n=new Date(y,mo+1,0).getDate();let h='';
+  for(let i=0;i<first;i++)h+='<div></div>';
+  for(let d=1;d<=n;d++){
+    const ds=`${y}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,m=dayMin(ds),s=status(m);
+    const cls=m>0?s.cls:'';
+    h+=`<div class="day ${ds===today()?'today':''} ${cls}" data-d="${ds}"><b>${d}</b>${m&&!c?`<div>${(m/60).toFixed(2)}h</div>`:''}</div>`;
+  }
+  return`<div class="ch" style="margin-bottom:8px"><button type="button" class="ib dark s" id="c_p">${I('left',14)}</button><b>${calM.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b><button type="button" class="ib dark s" id="c_n">${I('right',14)}</button></div><div class="cal ${c?'c':''}">${'SMTWTFS'.split('').map(x=>`<div class="h">${x}</div>`).join('')}${h}</div>`;
+}
+
+function planner(){
+  const U=D.upd.filter(u=>u.date===today()&&slotMin(u)>0),H=[];for(let h=7;h<=21;h+=2)H.push(h);
+  return`<div class="pl"><div class="hrs">${H.map(h=>`<span style="left:${(h*60-420)/840*100}%">${String(h).padStart(2,'0')}:00</span>`).join('')}</div><div class="lanes">${U.length?U.map((u,i)=>{const a=tmin(u.start),b=tmin(u.end),col=u.status==='Completed'?'g':u.status==='Blocked'?'m':'';return`<div class="ev ${col}" style="left:${Math.max(0,(a-420)/840*100)}%;width:${Math.max(8,(b-a)/840*100)}%;top:${(i%3)*44}px"><b>${esc(u.title)}</b><small>${u.start}–${u.end}</small></div>`}).join(''):`<div class="empty">Add start/end time for timeline blocks, or write hours like "3.45 hours" / "90 mins" in Description for automatic hour detection.</div>`}</div></div>`;
+}
+
+function sc4(i,c,l,v,x=''){return`<div class="card"><div class="ic ${c}">${I(i,17)}</div><div class="lbl" style="margin-top:10px">${l}</div><div class="big" style="font-size:20px">${v}</div>${x}</div>`}
+
+function overview(){
+  const m=dayMin(today()),s=status(m),a=active(),dn=doneToday(),c=a.filter(r=>dn.has(r.id)).length,t=D.tm;
+  const C=2*Math.PI*52;
+  const liveTotalMin = updMin(today()) + sesMin(today()) + (elapsed()/60000);
+  const pct=Math.min(1,liveTotalMin/OT);
+  const nu=D.upd.filter(u=>u.date===today()).length;
+  const greet=bdGreeting();
+  const uName=currentUser?.name || nameFromEmail(currentUser?.email);
+
+  return`
+  <div class="alert-strip ${s.cls}">
+    <div style="display:flex;align-items:center;gap:8px;font-weight:700">
+      ${I('bell',16)}
+      <span>Live Hour Status: <b>${hrs(m)}</b> — ${s.label} (${s.detail})</span>
+    </div>
+    <button type="button" class="btn ghost sm" data-go="notif">Open Notifications (${allNotifications().length})</button>
+  </div>
+
+  <div class="grid g3 ov">
+    <div class="col">
+      <div class="card hero">
+        <div class="lbl" style="font-weight:700;color:var(--maroon)">${new Date().toLocaleDateString('en-GB',{timeZone:TZ,weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div>
+        <h2 id="hero_greet">${greet}, ${esc(uName)}!</h2>
+        <div class="lbl">Track your daily work points, auto-detect hours, and achieve your 3.45h daily goal.</div>
+        <div class="chips">
+          <span class="chip">${I('list',14)} ${nu} updates</span>
+          <span class="chip">${I('check',14)} ${c}/${a.length} done</span>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn sm" data-go="updates">${I('plus',14)} Log Work Update</button>
+          <button type="button" class="btn ghost sm" data-go="hours">${I('clock',14)} Manage Hours</button>
         </div>
       </div>
 
       <div class="card">
         <div class="ch">
-          <h3>Quick Work Update (Point-by-Point & Auto Hour Detection)</h3>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-            <label class="wa-toggle ${D.waAutoSend ? 'on' : ''}" title="Auto-send to selected WhatsApp groups when saved">
-              <input type="checkbox" id="q_wa_auto" ${D.waAutoSend ? 'checked' : ''}>
-              ${I('wa', 14)} <span>Auto-Send (${selectedAutoGroups().length})</span>
-            </label>
+          <h3>Live Work Progress Circle</h3>
+          <button type="button" class="icon-act" data-go="hours" title="Open Working Hours">${I('arrow',15)}</button>
+        </div>
+        <div class="ring">
+          <svg width="160" height="160" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="var(--bg2)" stroke-width="11"/>
+            <circle id="ring_prog" cx="60" cy="60" r="52" fill="none" stroke="${s.hex}" stroke-width="11" stroke-linecap="round"
+              stroke-dasharray="${(C*pct).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 60 60)" style="transition:stroke-dasharray .4s ease,stroke .3s ease"/>
+          </svg>
+          <div class="t">
+            <b id="ring_hrs" style="color:${s.hex}">${(liveTotalMin/60).toFixed(2)}</b>
+            <span class="lbl">of 8.00 hours</span>
           </div>
         </div>
-        <div class="form">
-          <input class="w" id="q_title" placeholder="Work title (optional — auto-fills from first line if left blank)">
-          <textarea class="w" id="q_desc" rows="3" placeholder="Write work points line-by-line (e.g. Fixed login bug - 1.5 hours)"></textarea>
-          <div class="pv" id="q_pv"></div>
-          <div style="display:flex;justify-content:flex-end">
-            <button class="btn orange" id="q_save">${I('plus', 15)} Save & Log Update</button>
-          </div>
+        <div id="ring_badge" style="text-align:center;margin-bottom:6px">${stBadge(m)}</div>
+        <div id="ring_detail" class="lbl" style="text-align:center;margin-bottom:10px;font-weight:600;color:${s.hex}">${s.detail}</div>
+        <div class="lbl" style="text-align:center;margin-bottom:10px">Live Timer: <b id="tm2" style="color:var(--maroon);font-size:14px">${fmt(elapsed())}</b></div>
+        <div style="display:flex;gap:8px;justify-content:center">
+          ${!t.run
+            ? `<button type="button" class="btn orange" id="t_s">${I('play',15)} Start Work</button>`
+            : `<button type="button" class="btn ghost" id="t_p">${I(t.pause?'play':'pause',15)} ${t.pause?'Resume':'Pause'}</button>
+               <button type="button" class="btn" id="t_e">${I('stop',15)} End & Save</button>`
+          }
         </div>
       </div>
+    </div>
 
-      <div class="card" style="margin-top:16px">
-        <div class="ch"><h3>Today's Logged Tasks</h3></div>
-        ${D.upd.filter(u => u.date === today()).length ? D.upd.filter(u => u.date === today()).map(u => `
-          <div class="row">
-            <div>
-              <b>${esc(u.title)}</b> <span class="badge gray">${esc(u.status)}</span>
-              <div class="lbl">${esc(categoryNameForUpdate(u))}${dur(u) ? ` · ${hrs(dur(u))}` : ''}</div>
+    <div class="card">
+      <div class="ch"><h3>Attendance & Hours Calendar</h3><button type="button" class="icon-act" data-go="cal" title="Full Calendar">${I('arrow',15)}</button></div>
+      ${calHtml(true)}
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;justify-content:center">
+        <span class="badge red">Short (&lt;3.45h)</span>
+        <span class="badge green">Fill Up (3.45h+)</span>
+        <span class="badge sky">Overtime (&gt;8h)</span>
+      </div>
+    </div>
+
+    <div class="grid g2 st" style="align-content:start">
+      ${sc4('clock',s.cls,"Today's Hours",`<span id="stat_hrs">${hrs(m)}</span>`)}
+      ${sc4('hourglass',s.cls,'Hour Status',`<span id="stat_badge">${stBadge(m)}</span>`)}
+      ${sc4('folder','maroon','Responsibilities',a.length)}
+      ${sc4('check','green','Completed',c)}
+      ${sc4('list','orange','Pending',a.length-c)}
+      ${sc4('zap',s.ot?'sky':s.fill?'green':'red',s.ot?'Overtime':s.fill?'Status':'Short By',s.ot?hrs(s.overMin):s.fill?'Filled':hrs(s.shortMin))}
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="ch">
+      <h3>Quick Work Update (Point-by-Point & Auto Hour Detection)</h3>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <label class="wa-toggle ${D.waAutoSend?'on':''}" title="Auto-send to selected WhatsApp groups when saved">
+          <input type="checkbox" id="q_wa_auto" ${D.waAutoSend?'checked':''}>
+          ${I('wa',14)} <span>Auto-Send (${selectedAutoGroups().length})</span>
+        </label>
+        <button type="button" class="btn ghost sm" data-go="updates">${I('list',14)} View All Updates (${D.upd.length})</button>
+      </div>
+    </div>
+    <div class="form">
+      <input class="w" id="q_title" placeholder="Work title (e.g. Student Support & Admission)">
+      <textarea class="w" id="q_desc" rows="3" placeholder="Write points line-by-line (Press Enter for new line)&#10;- Attended student queries (2 hours)&#10;- Updated admission sheet (1.45 hours)"></textarea>
+      <div class="pv" id="q_pv"></div>
+      <div class="w" style="display:flex;gap:8px;justify-content:flex-end">
+        <button type="button" class="btn" id="q_save">${I('plus',15)} Add Quick Update</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="ch"><h3>Daily Activity Planner</h3><span class="lbl">${today()}</span></div>
+    ${planner()}
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3 style="margin-bottom:10px">Working-Hour Targets</h3>
+    ${[['Minimum Fill Up (Green)',MIN],['Standard Reference',STD],['Overtime Threshold (Sky Blue)',OT]].map(([l,v])=>{
+      const p=Math.min(100,Math.round(m/v*100));
+      return`<div class="lbl" style="display:flex;justify-content:space-between;font-weight:600"><span>${l}: ${hrs(v)}</span><span>${p}%</span></div><div class="bar"><i style="width:${p}%;background:${s.hex}"></i></div>`;
+    }).join('')}
+  </div>`;
+}
+
+function updForm(){
+  const u=editing?(D.upd.find(x=>x.id===editing)||{date:today(),status:'Completed',priority:'Medium'}):{date:today(),status:'Completed',priority:'Medium'};
+  return`<div class="card" style="margin-bottom:16px;border-color:var(--maroon)">
+    <div class="ch"><h3>${editing?'Edit':'Add'} Work Update</h3><button type="button" class="icon-act" id="f_x" title="Close">${I('stop',14)}</button></div>
+    <div class="form">
+      <input class="w" id="f_t" placeholder="Work title" value="${esc(u.title)}">
+      <textarea class="w" id="f_d" rows="4" placeholder="Write work points line-by-line (saved exactly as points, not merged):&#10;- Task point 1 (2 hours)&#10;- Task point 2 (1.45 hours)">${esc(u.desc)}</textarea>
+      <select id="f_r"><option value="">Responsibility (optional)</option>${active().map(r=>`<option value="${r.id}" ${u.resp===r.id?'selected':''}>${esc(r.name)}</option>`).join('')}</select>
+      <input type="date" id="f_dt" value="${u.date||today()}">
+      <div><div class="lbl">Start time (optional)</div><input type="time" id="f_s" value="${u.start||''}"></div>
+      <div><div class="lbl">End time (optional)</div><input type="time" id="f_e" value="${u.end||''}"></div>
+      <div class="pv" id="pv"></div>
+      <select id="f_st">${ST.map(x=>`<option ${u.status===x?'selected':''}>${x}</option>`).join('')}</select>
+      <select id="f_p">${['Low','Medium','High'].map(x=>`<option ${u.priority===x?'selected':''}>${x}</option>`).join('')}</select>
+      <input class="w" id="f_n" placeholder="Notes (optional)" value="${esc(u.notes)}">
+      <div class="w" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--bg);padding:8px 12px;border-radius:12px;border:1px solid var(--bd)">
+        <label class="wa-toggle ${D.waAutoSend?'on':''}">
+          <input type="checkbox" id="f_wa_auto" ${D.waAutoSend?'checked':''}>
+          ${I('wa',15)} <span>Auto-Send to Selected WhatsApp Groups (${selectedAutoGroups().length} active)</span>
+        </label>
+        <button type="button" class="btn ghost sm" id="f_manage_wa">${I('users',13)} Configure Groups</button>
+      </div>
+      <div class="w" style="display:flex;gap:8px">
+        <button type="button" class="btn" id="f_save">${I('check',15)} Save Update</button>
+        <button type="button" class="btn ghost" id="f_x2">Cancel</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderPreviewBox(boxId, d, s, e, desc, title, ignoreId){
+  const box=$(boxId);
+  if(!box)return;
+  const draft={id:ignoreId||'pv',date:d,start:s,end:e,desc,title};
+  const thisMin=dur(draft);
+  const keep=D.upd;
+  D.upd=keep.filter(u=>u.id!==ignoreId).concat([draft]);
+  const m=dayMin(d);
+  D.upd=keep;
+  const st=status(m);
+  const src=slotMin(draft)>0?'start–end time':(descVal(draft)>0?'auto-detected from description':'none');
+  if(thisMin>0){
+    box.style.background=st.ot?'var(--sky-soft)':st.fill?'var(--green-soft)':'var(--red-soft)';
+    box.style.borderColor=st.hex;
+    box.innerHTML=`Detected work time (${src}): <b>${hrs(thisMin)}</b> · Day total: <b>${hrs(m)}</b> ${stBadge(m)} <span style="color:${st.hex};font-weight:700">(${st.detail})</span>`;
+  }else{
+    box.style.background='var(--bg)';
+    box.style.borderColor='var(--bd)';
+    box.innerHTML=`Write duration in Description (e.g. <b>3.45 hours</b>, <b>2 hours</b>, <b>90 mins</b>, or <b>২ ঘণ্টা</b>) — 3.45 Hours = Hour Fill Up!`;
+  }
+}
+
+function pv(){
+  renderPreviewBox('pv', $('f_dt').value||today(), $('f_s').value, $('f_e').value, $('f_d').value, $('f_t').value, editing);
+}
+
+function updates(){
+  const l=D.upd.filter(u=>(!fl.q||(u.title+(u.desc||'')+(u.notes||'')).toLowerCase().includes(fl.q.toLowerCase()))&&(!fl.s||u.status===fl.s)&&(!fl.p||u.priority===fl.p)&&(!fl.d||u.date===fl.d)).sort((a,b)=>(b.date+(b.start||'')).localeCompare(a.date+(a.start||'')));
+  const groups=new Map();
+  l.forEach(u=>{
+    const cat=categoryNameForUpdate(u);
+    if(!groups.has(cat))groups.set(cat,[]);
+    groups.get(cat).push(u);
+  });
+
+  return ph('Daily Updates',`<div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button type="button" class="wa-pill" id="u_wa_bulk" title="Send filtered/today updates to selected WhatsApp groups">${I('wa',15)} Send to Selected Groups</button>
+    <button type="button" class="btn" id="u_add">${I('plus',16)} Add Work Update</button>
+  </div>`)
+    +(flash?`<div class="card" style="margin-bottom:16px;background:var(--maroon-soft);border-color:var(--maroon)">${flash}</div>`:'')
+    +(showForm?updForm():'')
+    +`<div class="card" style="margin-bottom:16px">
+      <div class="form" style="grid-template-columns:2fr 1fr 1fr 1fr">
+        <input id="q" placeholder="Search title, description, notes" value="${esc(fl.q)}">
+        <input type="date" id="fd" value="${fl.d}">
+        <select id="fs"><option value="">All status</option>${ST.map(x=>`<option ${fl.s===x?'selected':''}>${x}</option>`).join('')}</select>
+        <select id="fp"><option value="">All priority</option>${['Low','Medium','High'].map(x=>`<option ${fl.p===x?'selected':''}>${x}</option>`).join('')}</select>
+      </div>
+    </div>`
+    +`<div class="card">
+      <div class="ch" style="margin-bottom:10px">
+        <h3>Category-Wise Work Boxes (${groups.size} Categories · ${l.length} Updates)</h3>
+        <span class="lbl">Click ${I('wa',12)} on any update to send to WhatsApp</span>
+      </div>
+      ${groups.size?`<div class="grid-cats">${Array.from(groups.entries()).map(([catName,items])=>`
+        <div class="cat-box">
+          <div class="cat-box-hd">
+            <b title="${esc(catName)}">${I('folder',15)} ${esc(catName)}</b>
+            <div style="display:flex;align-items:center;gap:5px">
+              <button type="button" class="icon-act wa" data-wacat="${esc(catName)}" title="Send ${esc(catName)} updates to WhatsApp">${I('send',12)}</button>
+              <span class="badge maroon">${items.length}</span>
             </div>
-            <button type="button" class="icon-act wa" data-wa="${u.id}" title="Send to WhatsApp">${I('wa', 14)}</button>
           </div>
-        `).join('') : '<div class="empty">No updates logged for today yet.</div>'}
-      </div>`;
-    }
-
-    function render() {
-      const root = $('root');
-      if (!root) return;
-
-      if (!currentUser) {
-        root.innerHTML = `
-          <div class="app">
-            <div class="card auth-box">
-              <div class="brand" style="margin-bottom:10px">${I('flame', 22)} <span>Updatedeo</span></div>
-              <p class="lbl" style="margin-bottom:14px">Sign in with your email to access your work updates, hours, and WhatsApp group dispatch.</p>
-              <div class="form" style="grid-template-columns:1fr">
-                <input id="auth_name" placeholder="Your Name (optional)">
-                <input id="auth_email" type="email" placeholder="you@example.com">
-                <button class="btn" id="auth_submit">Continue to Updatedeo</button>
-              </div>
-            </div>
-          </div>`;
-        $('auth_submit').onclick = () => {
-          const email = $('auth_email').value.trim();
-          if (!email) return $('auth_email').focus();
-          const name = $('auth_name').value.trim() || nameFromEmail(email);
-          currentUser = { email, name };
-          localStorage.setItem('updatedeo_user_v1', JSON.stringify(currentUser));
-          loadUserData();
-          render();
-        };
-        return;
-      }
-
-      const { timeStr, dateStr } = bdLiveClockStr();
-
-      root.innerHTML = `
-      <div class="app">
-        <div class="topbar">
-          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-            <div class="brand">${I('flame', 22)} <span>Updatedeo</span></div>
-            <div class="bd-clock" title="Bangladesh Standard Time (Asia/Dhaka)">
-              <span class="pulse"></span>
-              <div>
-                <b id="bd_live_time">${timeStr}</b>
-                <small id="bd_live_date">${dateStr} · BD</small>
-              </div>
-            </div>
-          </div>
-
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <button class="wa-pill" id="btn_wa_hub" title="Manage WhatsApp Groups & Auto-Send">
-              ${I('wa', 15)}<span>WA Groups (${selectedAnyGroups().length})</span>
-            </button>
-            <button class="btn orange" id="qa">${I('plus', 17)}<span>Add Work</span></button>
-            <button class="icon-act" id="btn_theme" title="Toggle Theme">${I(darkMode ? 'sun' : 'moon', 15)}</button>
-            <button class="btn ghost sm" id="btn_logout">Logout</button>
+          <div class="cat-box-body">
+            ${items.map(u=>{
+              const dm=dur(u),fromDesc=slotMin(u)===0&&descVal(u)>0;
+              return`
+              <div class="cat-item">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">
+                  <b style="font-size:13.5px;color:var(--tx)">${esc(u.title)}</b>
+                  <div style="display:flex;gap:4px;white-space:nowrap">
+                    <button type="button" class="icon-act wa" data-wa="${u.id}" title="Send Update to WhatsApp">${I('wa',13)}</button>
+                    <button type="button" class="icon-act" data-e="${u.id}" title="Edit">${I('edit',13)}</button>
+                    <button type="button" class="icon-act del" data-x="${u.id}" title="Delete">${I('trash',13)}</button>
+                  </div>
+                </div>
+                <div style="margin-top:4px">
+                  <span class="badge ${sc(u.status)}">${u.status}</span>
+                  <span class="badge gray">${u.priority}</span>
+                  ${dm?`<span class="badge sky">${hrs(dm)}${fromDesc?' · Auto':''}</span>`:''}
+                </div>
+                <div class="lbl" style="margin-top:4px">${u.date} ${u.start&&u.end?'· '+u.start+'–'+u.end:''}</div>
+                ${formatDescHTML(u.desc)}
+                ${u.notes?`<div class="lbl" style="margin-top:5px">Note: ${esc(u.notes)}</div>`:''}
+              </div>`;
+            }).join('')}
           </div>
         </div>
+      `).join('')}</div>`:`<div class="empty">No updates yet. Click "Add Work Update" above.</div>`}
+    </div>`;
+}
 
-        ${currentTab === 'dashboard' ? renderDashboard() : renderUpdatesPage()}
-        ${waModal ? renderWaModalHTML() : ''}
-      </div>`;
+function respForm(){
+  const r=editing?(D.resp.find(x=>x.id===editing)||{pri:'Medium',freq:'Daily',man:true,exp:30}):{pri:'Medium',freq:'Daily',man:true,exp:30};
+  return`<div class="card" style="margin-bottom:16px;border-color:var(--maroon)"><h3 style="margin-bottom:12px">${editing?'Edit':'Add'} Responsibility</h3><div class="form"><input class="w" id="r_n" placeholder="Name" value="${esc(r.name)}">
+  <select id="r_p">${['Low','Medium','High'].map(x=>`<option ${r.pri===x?'selected':''}>${x}</option>`).join('')}</select>
+  <select id="r_f">${['Daily','Weekly','Monthly','As needed'].map(x=>`<option ${r.freq===x?'selected':''}>${x}</option>`).join('')}</select>
+  <select id="r_m"><option value="1" ${r.man?'selected':''}>Mandatory</option><option value="0" ${!r.man?'selected':''}>Optional</option></select>
+  <input type="number" id="r_e" min="0" value="${r.exp}" placeholder="Expected minutes"><input type="date" id="r_d" value="${r.dl||''}">
+  <div class="w" style="display:flex;gap:8px"><button type="button" class="btn" id="r_save">Save</button><button type="button" class="btn ghost" id="f_x">Cancel</button></div></div></div>`;
+}
 
-      $('btn_theme').onclick = () => {
-        darkMode = !darkMode;
-        document.body.classList.toggle('dark', darkMode);
-        localStorage.setItem('updatedeo_theme_v1', darkMode ? 'dark' : 'light');
-        render();
-      };
+function resp(){
+  return ph('Responsibilities',`<button type="button" class="btn" id="r_add">${I('plus',16)} Add</button>`)+(showForm?respForm():'')+`<div class="card">${D.resp.map(r=>`<div class="row" style="${r.arch?'opacity:.5':''}"><div><b>${esc(r.name)}</b> <span class="badge ${r.pri==='High'?'red':r.pri==='Medium'?'orange':'gray'}">${r.pri}</span> <span class="badge gray">${r.man?'Mandatory':'Optional'}</span><div class="lbl">${r.freq} · expected ${hrs(r.exp)}${r.dl?' · due '+r.dl:''}${r.arch?' · archived':''}</div></div>
+  <div style="display:flex;gap:6px;white-space:nowrap">
+    <button type="button" class="icon-act" data-re="${r.id}" title="Edit">${I('edit',15)}</button>
+    <button type="button" class="icon-act" data-ra="${r.id}" title="Archive">${I('arch',15)}</button>
+    <button type="button" class="icon-act del" data-rx="${r.id}" title="Delete">${I('trash',15)}</button>
+  </div></div>`).join('')}</div>`;
+}
 
-      $('btn_logout').onclick = () => {
-        currentUser = null;
-        localStorage.removeItem('updatedeo_user_v1');
-        render();
-      };
+function hours(){
+  const t=D.tm,m=dayMin(today()),s=status(m),st=t.run?(t.pause?'Paused':'Running'):'Idle',ss=D.ses.filter(x=>x.date===today());
+  return ph('Working Hours')+`<div class="grid g2"><div class="card"><h3>Live Session Timer · ${st}</h3><div class="timer" id="tm">${fmt(elapsed())}</div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+  ${!t.run?`<button type="button" class="btn orange" id="t_s">${I('play',15)} Start Work</button>`:`<button type="button" class="btn ghost" id="t_p">${I(t.pause?'play':'pause',15)} ${t.pause?'Resume':'Pause'}</button><button type="button" class="btn" id="t_e">${I('stop',15)} End & Save</button>`}</div>
+  <div class="lbl" style="text-align:center;margin-top:10px">Minimum Fill Up target is <b>3.45 Hours</b>.</div></div>
+  <div class="card"><h3>Today's Verified Total</h3><div class="big" style="color:${s.hex}">${hrs(m)}</div><div style="margin:8px 0">${stBadge(m)} <span class="lbl" style="font-weight:700;color:${s.hex}">(${s.detail})</span></div>
+  <div class="row"><span class="lbl">From work updates (time + description auto)</span><b>${hrs(updMin(today()))}</b></div>
+  <div class="row"><span class="lbl">Saved timer & manual sessions</span><b>${hrs(sesMin(today()))}</b></div>
+  <div class="lbl" style="margin-top:8px">Manual entry (minutes)</div><div style="display:flex;gap:8px;margin-top:4px"><input type="number" id="mm" min="1" placeholder="e.g. 90"><button type="button" class="btn" id="t_m">Add</button></div></div></div>
+  <div class="card" style="margin-top:16px"><h3 style="margin-bottom:8px">Today's Timer / Manual Sessions</h3>${ss.length?ss.map(x=>`<div class="row"><div><b>${hrs(x.min)}</b> <span class="badge gray">${x.manual?'Manual':'Timer'}</span></div><button type="button" class="icon-act del" data-sx="${x.id}" title="Delete">${I('trash',15)}</button></div>`).join(''):'<div class="empty">No saved timer/manual sessions today.</div>'}</div>`;
+}
 
-      const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+function dayReport(d){
+  const m=dayMin(d),s=status(m),u=D.upd.filter(x=>x.date===d);
+  return`<div class="card" style="margin-top:16px"><h3 style="margin-bottom:8px">Report · ${d}</h3><div><b style="color:${s.hex}">${hrs(m)}</b> ${stBadge(m)} <span class="lbl" style="font-weight:600;color:${s.hex}">· ${s.detail}</span></div>${u.length?u.map(x=>`<div class="row"><div style="flex:1"><b>${esc(x.title)}</b>${dur(x)?' · <b>'+hrs(dur(x))+'</b>':''}${formatDescHTML(x.desc)}</div><span class="badge ${sc(x.status)}">${x.status}</span></div>`).join(''):'<div class="empty">No updates recorded for this day.</div>'}</div>`;
+}
 
-      on('qa', () => {
-        currentTab = 'updates';
-        editing = null;
-        showForm = true;
-        render();
-      });
+const cal=()=>ph('Calendar')+`<div class="card">${calHtml(false)}<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><span class="badge red">Short (&lt;3.45h)</span><span class="badge green">Fill Up (3.45h+)</span><span class="badge sky">Overtime (&gt;8h)</span></div></div>`+dayReport(selDay);
+const days=n=>{const o=[];for(let i=n-1;i>=0;i--)o.push(new Date(new Date(today()+'T00:00:00').getTime()-i*864e5).toLocaleDateString('en-CA'));return o};
 
-      on('go_updates_tab', () => {
-        currentTab = 'updates';
-        fl.d = today();
-        render();
-      });
+function an(){
+  const ds=days(7),ms=ds.map(dayMin),tot=ms.reduce((a,b)=>a+b,0),mx=Math.max(OT,...ms),cnt=f=>ms.filter(m=>f(status(m))).length;
+  return ph('Analytics & Reports')+`<div class="card"><h3 style="margin-bottom:10px">Last 7 Days · Working Hours</h3><div class="chart">${ds.map((d,i)=>{const s=status(ms[i]);return`<div class="c"><span>${(ms[i]/60).toFixed(2)}</span><i style="height:${Math.round(ms[i]/mx*100)}%;background:${s.hex}"></i></div>`;}).join('')}</div>
+  <div class="chart" style="height:auto;border:0;margin-top:6px">${ds.map(d=>`<div class="c lbl" style="height:auto">${d.slice(5)}</div>`).join('')}</div></div>
+  <div class="grid g3" style="margin-top:16px"><div class="card"><div class="lbl">Average Hours / Day</div><div class="big">${hrs(Math.round(tot/7))}</div></div><div class="card"><div class="lbl">Hour Fill Up Days (3.45h+)</div><div class="big" style="color:var(--green)">${cnt(s=>s.fill&&!s.ot)}</div></div><div class="card"><div class="lbl">Short / Overtime Days</div><div class="big"><span style="color:var(--red)">${cnt(s=>!s.fill)}</span> / <span style="color:var(--sky)">${cnt(s=>s.ot)}</span></div></div></div>
+  <div class="card" style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="csv">${I('dl',15)} Export CSV</button><button type="button" class="btn ghost" onclick="window.print()">Print / PDF</button></div>`;
+}
 
-      on('dash_copy_rep', () => {
-        copyTextFallback(generateStandupText(today()));
-        showToast('green', 'Report Copied', `Daily report for ${today()} copied to clipboard.`);
-      });
+function notif(){
+  const n=allNotifications();
+  return ph('Notifications & Auto Alerts',`<div style="display:flex;gap:8px">
+    <button type="button" class="btn ghost sm" id="n_page_read">${I('check',14)} Mark All Read</button>
+    <button type="button" class="btn ghost sm" id="n_page_clear">${I('trash',14)} Clear History</button>
+  </div>`)
+  +`<div class="card">
+    <div class="lbl" style="margin-bottom:10px">You automatically receive alerts here and as live popups whenever you add/update work, reach 3.45h Fill Up, have Short Hours, or enter Overtime.</div>
+    ${n.length?n.map(x=>`
+      <div class="row">
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <span class="badge ${x.cls}">${x.cls==='red'?'Short Hour':x.cls==='green'?'Hour Fill Up':x.cls==='sky'?'Overtime':'Alert'}</span>
+            ${x.time?`<span class="lbl">${x.date} · ${x.time}</span>`:'<span class="lbl">Live Status</span>'}
+          </div>
+          <b style="display:block;margin-top:4px">${esc(x.title)}</b>
+          <div class="lbl">${esc(x.msg)}</div>
+        </div>
+        <button type="button" class="icon-act del" data-ndel="${esc(x.id)}" data-nsys="${x.sys?'1':'0'}" title="Dismiss">${I('trash',14)}</button>
+      </div>
+    `).join(''):'<div class="empty">All clear! No pending alerts.</div>'}
+  </div>`;
+}
 
-      on('u_add', () => { editing = null; showForm = true; render(); });
-      on('f_x', () => { showForm = false; editing = null; render(); });
-      on('f_x2', () => { showForm = false; editing = null; render(); });
+function ai(){
+  const m=dayMin(today()),s=status(m),a=active(),dn=doneToday();
+  return ph('AI Work Advisor')+`<div class="card">
+    <p class="lbl">Live insights calculated for <b>${esc(currentUser?.name||'User')}</b>:</p>
+    <div class="row"><span>Today's Total</span><span><b style="color:${s.hex}">${hrs(m)}</b> · ${stBadge(m)}</span></div>
+    <div class="row"><span>Target Status (3.45h Fill Up)</span><span style="color:${s.hex};font-weight:700">${s.detail}</span></div>
+    <div class="row"><span>Updates Logged Today</span><b>${D.upd.filter(u=>u.date===today()).length}</b></div>
+    <div class="row"><span>Completed Responsibilities</span><b>${a.filter(r=>dn.has(r.id)).length} / ${a.length}</b></div>
+  </div>`;
+}
 
-      if ($('u_date_filter')) {
-        $('u_date_filter').onchange = () => { fl.d = $('u_date_filter').value; render(); };
-      }
+const V={overview,updates,resp,hours,cal,an,notif,ai};
 
-      on('u_rep', () => {
-        copyTextFallback(generateStandupText(fl.d || today()));
-        showToast('green', 'Report Copied', 'Standup report copied to clipboard.');
-      });
+function render(){
+  if(!currentUser){
+    renderAuth();
+    return;
+  }
+  $('root').innerHTML=shellHTML();
+  $('view').innerHTML=V[page]();
+  bind();
+}
 
-      q('[data-e]').forEach(b => b.onclick = () => {
-        editing = b.dataset.e;
-        showForm = true;
-        render();
-      });
+const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
 
-      q('[data-x]').forEach(b => b.onclick = () => {
-        D.upd = D.upd.filter(item => item.id !== b.dataset.x);
-        save();
-        render();
-      });
+function bind(){
+  on('logo_home',()=>go('overview'));
+  $('pill').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.p));
+  $('qa').onclick=()=>{page='updates';notifOpen=false;showForm=true;editing=null;render()};
 
-      // WhatsApp Hub & Dispatch Triggers
-      on('btn_wa_hub', () => { waEditingGroupId = null; waModal = { mode: 'hub' }; render(); });
-      on('f_manage_wa', () => { waEditingGroupId = null; waModal = { mode: 'hub' }; render(); });
-
-      on('u_wa_bulk', () => {
-        const targetDay = fl.d || today();
-        const list = D.upd.filter(u => u.date === targetDay);
-        if (!list.length) {
-          showToast('yellow', 'No Updates to Send', `No work updates found for ${targetDay}.`);
-          return;
-        }
-        waModal = {
-          mode: 'bulk',
-          title: `Broadcast ${list.length} Update(s) — ${targetDay}`,
-          text: formatBulkWorkWa('Daily Work Updates', list, targetDay),
-          targets: selectedAnyGroups().map(g => ({ id: g.id, name: g.name, target: g.target || '' }))
-        };
-        render();
-      });
-
-      q('[data-wa]').forEach(b => b.onclick = (ev) => {
-        ev.stopPropagation();
-        const u = D.upd.find(x => x.id === b.dataset.wa);
-        if (!u) return;
-        waModal = {
-          mode: 'single',
-          title: `WhatsApp Dispatch — ${u.title}`,
-          updateTitle: u.title,
-          text: formatSingleWorkWa(u),
-          targets: selectedAnyGroups().map(g => ({ id: g.id, name: g.name, target: g.target || '' }))
-        };
-        render();
-      });
-
-      q('[data-wacat]').forEach(b => b.onclick = (ev) => {
-        ev.stopPropagation();
-        const catName = b.dataset.wacat;
-        const catItems = D.upd.filter(u => categoryNameForUpdate(u) === catName && (!fl.d || u.date === fl.d));
-        if (!catItems.length) return;
-        waModal = {
-          mode: 'bulk',
-          title: `Category Dispatch — ${catName}`,
-          text: formatBulkWorkWa(`${catName} Updates`, catItems, fl.d || today()),
-          targets: selectedAnyGroups().map(g => ({ id: g.id, name: g.name, target: g.target || '' }))
-        };
-        render();
-      });
-
-      if ($('wa_modal_bg')) {
-        $('wa_modal_bg').onclick = () => { waModal = null; waEditingGroupId = null; render(); };
-        $('wa_modal_box').onclick = ev => ev.stopPropagation();
-        on('wa_close', () => { waModal = null; waEditingGroupId = null; render(); });
-
-        if ($('hub_global_auto')) {
-          $('hub_global_auto').onchange = () => { D.waAutoSend = $('hub_global_auto').checked; save(); render(); };
-        }
-        if ($('hub_tpl')) {
-          $('hub_tpl').onchange = () => { D.waTemplate = $('hub_tpl').value; save(); render(); };
-        }
-        on('wag_save', () => {
-          const name = $('wag_name').value.trim();
-          if (!name) return $('wag_name').focus();
-          const target = $('wag_target').value.trim();
-          const note = $('wag_note').value.trim();
-          if (waEditingGroupId) {
-            D.waGroups = D.waGroups.map(g => g.id === waEditingGroupId ? Object.assign({}, g, { name, target, note }) : g);
-            waEditingGroupId = null;
-          } else {
-            D.waGroups.push({ id: 'wag_' + uid(), name, target, note, selected: true, autoSend: true });
-          }
-          save(); render();
-          showToast('green', 'WhatsApp Group Saved', `"${name}" is ready for updates.`);
-        });
-
-        q('[data-wagsel]').forEach(cb => cb.onchange = () => {
-          const g = D.waGroups.find(x => x.id === cb.dataset.wagsel);
-          if (g) { g.selected = cb.checked; save(); render(); }
-        });
-        q('[data-wagauto]').forEach(btn => btn.onclick = () => {
-          const g = D.waGroups.find(x => x.id === btn.dataset.wagauto);
-          if (g) { g.autoSend = !g.autoSend; save(); render(); }
-        });
-        q('[data-wagedit]').forEach(btn => btn.onclick = () => { waEditingGroupId = btn.dataset.wagedit; render(); });
-        q('[data-wagdel]').forEach(btn => btn.onclick = () => {
-          D.waGroups = D.waGroups.filter(x => x.id !== btn.dataset.wagdel);
-          save(); render();
-        });
-
-        q('[data-waglaunch]').forEach(btn => btn.onclick = () => {
-          const idx = +btn.dataset.waglaunch;
-          const tg = waModal?.targets?.[idx];
-          const txt = $('wa_msg_editor') ? $('wa_msg_editor').value : waModal.text;
-          if (tg) openWhatsAppDirect(txt, tg.target, tg.name);
-        });
-
-        on('wa_copy_only', () => {
-          const txt = $('wa_msg_editor') ? $('wa_msg_editor').value : waModal.text;
-          copyTextFallback(txt);
-          showToast('green', 'Copied to Clipboard', 'WhatsApp message text copied.');
-        });
-
-        on('wa_send_now', () => {
-          const txt = $('wa_msg_editor') ? $('wa_msg_editor').value : waModal.text;
-          const firstTarget = waModal?.targets?.[0];
-          openWhatsAppDirect(txt, firstTarget?.target || '', firstTarget?.name || waModal.updateTitle || 'WhatsApp');
-        });
-      }
-
-      if ($('q_pv')) {
-        const updateQPv = () => renderPreviewBox('q_pv', today(), '', '', $('q_desc').value, $('q_title').value, null);
-        updateQPv();
-        $('q_title').oninput = updateQPv;
-        $('q_desc').oninput = updateQPv;
-        if ($('q_wa_auto')) {
-          $('q_wa_auto').onchange = () => { D.waAutoSend = $('q_wa_auto').checked; save(); };
-        }
-        on('q_save', () => {
-          const desc = $('q_desc').value.trim();
-          const firstLine = desc.split(/\r?\n/)[0]?.replace(/^[-*•\d.)]+\s*/, '').slice(0, 45) || '';
-          const t = $('q_title').value.trim() || firstLine;
-          if (!t) return $('q_title').focus();
-          const item = { id: uid(), title: t, desc, resp: '', date: today(), start: '', end: '', status: 'Completed', priority: 'Medium', notes: '' };
-          D.upd.push(item);
-          D.dismissed = D.dismissed.filter(x => !x.startsWith('sys_short_'));
-          const useAuto = $('q_wa_auto') ? $('q_wa_auto').checked : D.waAutoSend;
-          runAutoSendForUpdate(item, useAuto);
-          save(); render();
-          triggerWorkHourNotification('Work Update Added', t, dur(item), today());
-        });
-      }
-
-      if ($('pv')) {
-        const updateFpv = () => renderPreviewBox('pv', $('f_dt').value, $('f_s').value, $('f_e').value, $('f_d').value, $('f_t').value, $('f_r').value);
-        updateFpv();
-        ['f_dt', 'f_s', 'f_e', 'f_d', 'f_t', 'f_r'].forEach(id => {
-          const el = $(id);
-          if (el) el.oninput = updateFpv;
-        });
-      }
-
-      if ($('f_wa_auto')) {
-        $('f_wa_auto').onchange = () => { D.waAutoSend = $('f_wa_auto').checked; save(); };
-      }
-
-      on('f_save', () => {
-        const t = $('f_t').value.trim(); if (!t) return $('f_t').focus();
-        const dt = $('f_dt').value || today();
-        const wasEdit = !!editing;
-        const o = { id: editing || uid(), title: t, desc: $('f_d').value.trim(), resp: $('f_r').value, date: dt, start: $('f_s').value, end: $('f_e').value, status: $('f_st').value, priority: $('f_p').value, notes: $('f_n').value.trim() };
-        if (editing) D.upd = D.upd.map(x => x.id === editing ? o : x); else D.upd.push(o);
-        D.dismissed = D.dismissed.filter(x => !x.startsWith('sys_short_'));
-        const useAuto = $('f_wa_auto') ? $('f_wa_auto').checked : D.waAutoSend;
-        runAutoSendForUpdate(o, useAuto);
-        save();
-        const m = dayMin(o.date), s = status(m);
-        flash = `Saved! Total for ${o.date}: <b style="color:${s.hex}">${hrs(m)}</b> (${s.detail})`;
-        showForm = false; editing = null; render();
-        triggerWorkHourNotification(wasEdit ? 'Work Update Edited' : 'Work Update Added', o.title, dur(o), o.date);
-      });
+  $('bell').onclick=(ev)=>{
+    ev.stopPropagation();
+    notifOpen=!notifOpen;
+    if(notifOpen){
+      D.notifs.forEach(n=>n.read=true);
+      save();
     }
-
-    setInterval(() => {
-      const { timeStr, dateStr } = bdLiveClockStr();
-      if ($('bd_live_time')) $('bd_live_time').textContent = timeStr;
-      if ($('bd_live_date')) $('bd_live_date').textContent = `${dateStr} · BD`;
-    }, 1000);
-
-    if (currentUser) loadUserData();
     render();
-  </script>
-</body>
-</html>
+  };
+  if($('notif_pop')){
+    $('notif_pop').onclick=(ev)=>ev.stopPropagation();
+  }
+  on('n_close',()=>{notifOpen=false;render()});
+  on('n_open_all',()=>{go('notif')});
+  on('n_mark_read',()=>{D.notifs.forEach(n=>n.read=true);save();render()});
+  on('n_page_read',()=>{D.notifs.forEach(n=>n.read=true);save();render()});
+  on('n_page_clear',()=>{D.notifs=[];save();render()});
+
+  q('[data-ndel]').forEach(b=>b.onclick=(ev)=>{
+    ev.stopPropagation();
+    const id=b.dataset.ndel;
+    if(b.dataset.nsys==='1'){
+      if(!D.dismissed.includes(id))D.dismissed.push(id);
+    }else{
+      D.notifs=D.notifs.filter(x=>x.id!==id);
+    }
+    save();
+    render();
+  });
+
+  $('btn_logout').onclick=()=>{setSession(null);currentUser=null;notifOpen=false;render()};
+
+  q('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  on('u_add',()=>{showForm=true;editing=null;render()});
+  on('f_x',()=>{showForm=false;editing=null;render()});
+  on('f_x2',()=>{showForm=false;editing=null;render()});
+
+  if($('pv')){pv();['f_dt','f_s','f_e','f_d','f_t'].forEach(i=>$(i).oninput=pv)}
+
+  // WhatsApp Hub & Dispatch
+  on('btn_wa_hub',()=>{waEditingGroupId=null;waModal={mode:'hub'};notifOpen=false;render()});
+  on('f_manage_wa',()=>{waEditingGroupId=null;waModal={mode:'hub'};render()});
+
+  on('u_wa_bulk',()=>{
+    const targetDay=fl.d||today();
+    const list=D.upd.filter(u=>u.date===targetDay);
+    if(!list.length){
+      showToast('orange','No Updates to Send',`No work updates found for ${targetDay}.`);
+      return;
+    }
+    waModal={
+      mode:'bulk',
+      title:`Broadcast ${list.length} Update(s) — ${targetDay}`,
+      text:formatBulkWorkWa('Daily Work Updates',list,targetDay),
+      targets:selectedAnyGroups().map(g=>({id:g.id,name:g.name,target:g.target||''}))
+    };
+    render();
+  });
+
+  q('[data-wa]').forEach(b=>b.onclick=(ev)=>{
+    ev.stopPropagation();
+    const u=D.upd.find(x=>x.id===b.dataset.wa);
+    if(!u)return;
+    waModal={
+      mode:'single',
+      title:`WhatsApp Dispatch — ${u.title}`,
+      updateTitle:u.title,
+      text:formatSingleWorkWa(u),
+      targets:selectedAnyGroups().map(g=>({id:g.id,name:g.name,target:g.target||''}))
+    };
+    render();
+  });
+
+  q('[data-wacat]').forEach(b=>b.onclick=(ev)=>{
+    ev.stopPropagation();
+    const catName=b.dataset.wacat;
+    const catItems=D.upd.filter(u=>categoryNameForUpdate(u)===catName&&(!fl.d||u.date===fl.d));
+    if(!catItems.length)return;
+    waModal={
+      mode:'bulk',
+      title:`Category Dispatch — ${catName}`,
+      text:formatBulkWorkWa(`${catName} Updates`,catItems,fl.d||today()),
+      targets:selectedAnyGroups().map(g=>({id:g.id,name:g.name,target:g.target||''}))
+    };
+    render();
+  });
+
+  if($('wa_modal_bg')){
+    $('wa_modal_bg').onclick=()=>{waModal=null;waEditingGroupId=null;render()};
+    $('wa_modal_box').onclick=ev=>ev.stopPropagation();
+    on('wa_close',()=>{waModal=null;waEditingGroupId=null;render()});
+
+    if($('hub_global_auto')){$('hub_global_auto').onchange=()=>{D.waAutoSend=$('hub_global_auto').checked;save();render()}}
+    if($('hub_tpl')){$('hub_tpl').onchange=()=>{D.waTemplate=$('hub_tpl').value;save();render()}}
+    on('wag_save',()=>{
+      const name=$('wag_name').value.trim();
+      if(!name)return $('wag_name').focus();
+      const target=$('wag_target').value.trim();
+      const note=$('wag_note').value.trim();
+      if(waEditingGroupId){
+        D.waGroups=D.waGroups.map(g=>g.id===waEditingGroupId?Object.assign({},g,{name,target,note}):g);
+        waEditingGroupId=null;
+      }else{
+        D.waGroups.push({id:'wag_'+uid(),name,target,note,selected:true,autoSend:true});
+      }
+      save();render();
+      showToast('green','WhatsApp Group Saved',`"${name}" is ready for updates.`);
+    });
+
+    q('[data-wagsel]').forEach(cb=>cb.onchange=()=>{
+      const g=D.waGroups.find(x=>x.id===cb.dataset.wagsel);
+      if(g){g.selected=cb.checked;save();render()}
+    });
+    q('[data-wagauto]').forEach(btn=>btn.onclick=()=>{
+      const g=D.waGroups.find(x=>x.id===btn.dataset.wagauto);
+      if(g){g.autoSend=!g.autoSend;save();render()}
+    });
+    q('[data-wagedit]').forEach(btn=>btn.onclick=()=>{waEditingGroupId=btn.dataset.wagedit;render()});
+    q('[data-wagdel]').forEach(btn=>btn.onclick=()=>{
+      D.waGroups=D.waGroups.filter(x=>x.id!==btn.dataset.wagdel);
+      save();render();
+    });
+
+    q('[data-waglaunch]').forEach(btn=>btn.onclick=()=>{
+      const idx=+btn.dataset.waglaunch;
+      const tg=waModal?.targets?.[idx];
+      const txt=$('wa_msg_editor')?$('wa_msg_editor').value:waModal.text;
+      if(tg)openWhatsAppDirect(txt,tg.target,tg.name);
+    });
+
+    on('wa_copy_only',()=>{
+      const txt=$('wa_msg_editor')?$('wa_msg_editor').value:waModal.text;
+      copyTextFallback(txt);
+      showToast('green','Copied to Clipboard','WhatsApp message text copied.');
+    });
+
+    on('wa_send_now',()=>{
+      const txt=$('wa_msg_editor')?$('wa_msg_editor').value:waModal.text;
+      const firstTarget=waModal?.targets?.[0];
+      openWhatsAppDirect(txt,firstTarget?.target||'',firstTarget?.name||waModal.updateTitle||'WhatsApp');
+    });
+  }
+
+  if($('q_pv')){
+    const updateQPv=()=>renderPreviewBox('q_pv', today(), '', '', $('q_desc').value, $('q_title').value, null);
+    updateQPv();
+    $('q_title').oninput=updateQPv;
+    $('q_desc').oninput=updateQPv;
+    if($('q_wa_auto')){$('q_wa_auto').onchange=()=>{D.waAutoSend=$('q_wa_auto').checked;save()}}
+    on('q_save',()=>{
+      const desc=$('q_desc').value.trim();
+      const firstLine=desc.split(/\r?\n/)[0]?.replace(/^[-*•\d.)]+\s*/,'').slice(0,45)||'';
+      const t=$('q_title').value.trim()||firstLine;
+      if(!t)return $('q_title').focus();
+      const item={id:uid(),title:t,desc,resp:'',date:today(),start:'',end:'',status:'Completed',priority:'Medium',notes:''};
+      D.upd.push(item);
+      D.dismissed=D.dismissed.filter(x=>!x.startsWith('sys_short_'));
+      const useAuto=$('q_wa_auto')?$('q_wa_auto').checked:D.waAutoSend;
+      runAutoSendForUpdate(item, useAuto);
+      save();
+      render();
+      triggerWorkHourNotification('Work Update Added', t, dur(item), today());
+    });
+  }
+
+  if($('f_wa_auto')){$('f_wa_auto').onchange=()=>{D.waAutoSend=$('f_wa_auto').checked;save()}}
+
+  on('f_save',()=>{
+    const t=$('f_t').value.trim();if(!t)return $('f_t').focus();
+    const dt=$('f_dt').value||today();
+    const wasEdit=!!editing;
+    const o={id:editing||uid(),title:t,desc:$('f_d').value.trim(),resp:$('f_r').value,date:dt,start:$('f_s').value,end:$('f_e').value,status:$('f_st').value,priority:$('f_p').value,notes:$('f_n').value.trim()};
+    if(editing)D.upd=D.upd.map(x=>x.id===editing?o:x);else D.upd.push(o);
+    D.dismissed=D.dismissed.filter(x=>!x.startsWith('sys_short_'));
+    const useAuto=$('f_wa_auto')?$('f_wa_auto').checked:D.waAutoSend;
+    runAutoSendForUpdate(o, useAuto);
+    save();
+    const m=dayMin(o.date),s=status(m);
+    flash=`Saved! Total for ${o.date}: <b style="color:${s.hex}">${hrs(m)}</b> ${stBadge(m)} (${s.detail})`;
+    showForm=false;editing=null;render();
+    triggerWorkHourNotification(wasEdit?'Work Update Edited':'Work Update Added', o.title, dur(o), o.date);
+  });
+
+  q('[data-e]').forEach(b=>b.onclick=(ev)=>{ev.stopPropagation();editing=b.dataset.e;showForm=true;render()});
+  q('[data-x]').forEach(b=>b.onclick=(ev)=>{
+    ev.stopPropagation();
+    const id=b.dataset.x;
+    const target=D.upd.find(x=>x.id===id);
+    D.upd=D.upd.filter(x=>x.id!==id);
+    if(editing===id){editing=null;showForm=false}
+    save();
+    flash='Work update deleted.';
+    render();
+    if(target){
+      triggerWorkHourNotification('Work Update Deleted', target.title, 0, target.date);
+    }
+  });
+
+  [['q','q'],['fd','d'],['fs','s'],['fp','p']].forEach(([i,k])=>{
+    const e=$(i);
+    if(e)e.oninput=()=>{fl[k]=e.value;render();const n=$(i);if(n){n.focus();if(n.type==='text'){const len=n.value.length;n.setSelectionRange(len,len)}}};
+  });
+
+  on('r_add',()=>{showForm=true;editing=null;render()});
+  on('r_save',()=>{
+    const n=$('r_n').value.trim();if(!n)return $('r_n').focus();
+    const cur=editing?D.resp.find(x=>x.id===editing):null;
+    const o={id:editing||uid(),name:n,pri:$('r_p').value,freq:$('r_f').value,man:$('r_m').value==='1',exp:Math.max(0,+$('r_e').value||0),dl:$('r_d').value,arch:cur?!!cur.arch:false};
+    if(editing)D.resp=D.resp.map(x=>x.id===editing?o:x);else D.resp.push(o);
+    save();showForm=false;editing=null;render();
+    pushAutoNotif('green','Responsibility Saved',`${o.name} (${o.pri} priority) updated.`);
+  });
+  q('[data-re]').forEach(b=>b.onclick=(ev)=>{ev.stopPropagation();editing=b.dataset.re;showForm=true;render()});
+  q('[data-ra]').forEach(b=>b.onclick=(ev)=>{ev.stopPropagation();const r=D.resp.find(x=>x.id===b.dataset.ra);if(r){r.arch=!r.arch;save();render()}});
+  q('[data-rx]').forEach(b=>b.onclick=(ev)=>{ev.stopPropagation();D.resp=D.resp.filter(x=>x.id!==b.dataset.rx);save();render()});
+
+  const T=D.tm;
+  on('t_s',()=>{
+    D.tm={run:true,pause:false,acc:0,t0:Date.now()};save();render();
+    showToast('orange','Work Timer Started','Live tracking is now running in Bangladesh time.');
+  });
+  on('t_p',()=>{
+    if(T.pause){T.t0=Date.now();T.pause=false;showToast('orange','Timer Resumed','Work tracking resumed.')}
+    else{T.acc+=Math.max(0,Date.now()-T.t0);T.pause=true;showToast('gray','Timer Paused','Paused time is excluded.')}
+    save();render();
+  });
+  on('t_e',()=>{
+    const ms=elapsed();
+    const m=ms>0?Math.max(1,Math.round(ms/60000)):0;
+    if(m>0)D.ses.push({id:uid(),date:today(),min:m,manual:false});
+    D.tm={run:false,pause:false,acc:0,t0:0};
+    save();render();
+    triggerWorkHourNotification('Timer Session Saved', 'Live Work Timer', m, today());
+  });
+  on('t_m',()=>{
+    const inp=$('mm');const m=Math.round(+inp.value);
+    if(m>0){
+      D.ses.push({id:uid(),date:today(),min:m,manual:true});
+      save();render();
+      triggerWorkHourNotification('Manual Hours Added', 'Manual Time Entry', m, today());
+    }
+  });
+  q('[data-sx]').forEach(b=>b.onclick=(ev)=>{ev.stopPropagation();D.ses=D.ses.filter(x=>x.id!==b.dataset.sx);save();render()});
+
+  on('c_p',()=>{calM=new Date(calM.getFullYear(),calM.getMonth()-1,1);render()});
+  on('c_n',()=>{calM=new Date(calM.getFullYear(),calM.getMonth()+1,1);render()});
+  q('[data-d]').forEach(b=>b.onclick=()=>{selDay=b.dataset.d;page='cal';render()});
+
+  on('csv',()=>{
+    const r=[['date','hours','status']].concat(days(30).map(d=>[d,(dayMin(d)/60).toFixed(2),status(dayMin(d)).label]));
+    const blob=new Blob([r.map(x=>x.join(',')).join('\n')],{type:'text/csv;charset=utf-8;'});
+    const u=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=u;a.download='updatedeo-hours.csv';a.click();
+    setTimeout(()=>URL.revokeObjectURL(u),1000);
+    showToast('green','CSV Exported','30-day working hours report downloaded.');
+  });
+}
+
+document.addEventListener('click',()=>{
+  if(notifOpen){notifOpen=false;render()}
+});
+
+setInterval(()=>{
+  const {timeStr,dateStr}=bdLiveClockStr();
+  const ct=$('bd_live_time');if(ct)ct.textContent=timeStr;
+  const cd=$('bd_live_date');if(cd)cd.textContent=`${dateStr} · BD`;
+
+  const hg=$('hero_greet');
+  if(hg && currentUser){
+    hg.textContent=`${bdGreeting()}, ${currentUser.name}!`;
+  }
+
+  if(currentUser){
+    const hKey=today()+'_'+bdHour();
+    if(lastAutoHourKey && lastAutoHourKey!==hKey){
+      const m=dayMin(today()), st=status(m);
+      if(!st.fill && bdHour()>=11 && bdHour()<=21){
+        pushAutoNotif('red','Hourly Short-Hour Reminder',`You currently have ${hrs(m)} logged today. ${hrs(st.shortMin)} remaining to reach 3.45h.`);
+      }
+    }
+    lastAutoHourKey=hKey;
+  }
+
+  const ms=elapsed();
+  ['tm','tm2'].forEach(i=>{const e=$(i);if(e&&D.tm.run)e.textContent=fmt(ms)});
+
+  if(D.tm.run && !D.tm.pause){
+    const liveTotalMin = updMin(today()) + sesMin(today()) + (ms/60000);
+    const m = Math.floor(liveTotalMin);
+    const s = status(m);
+    const C = 2*Math.PI*52;
+    const pct = Math.min(1, liveTotalMin/OT);
+
+    const rp=$('ring_prog');
+    if(rp){
+      rp.setAttribute('stroke-dasharray', `${(C*pct).toFixed(2)} ${C.toFixed(2)}`);
+      rp.setAttribute('stroke', s.hex);
+    }
+    const rh=$('ring_hrs');
+    if(rh){
+      rh.textContent=(liveTotalMin/60).toFixed(2);
+      rh.style.color=s.hex;
+    }
+    const rb=$('ring_badge');
+    if(rb)rb.innerHTML=stBadge(m);
+    const rd=$('ring_detail');
+    if(rd){
+      rd.textContent=s.detail;
+      rd.style.color=s.hex;
+    }
+    const sh=$('stat_hrs');
+    if(sh)sh.textContent=hrs(m);
+    const sb=$('stat_badge');
+    if(sb)sb.innerHTML=stBadge(m);
+  }
+},1000);
+
+if(currentUser)loadUserData();
+render();
+</script></body></html>
